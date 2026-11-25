@@ -1,20 +1,82 @@
+
 using Npgsql;
 using portfolio.Data;
+using portfolio.Models;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddControllersWithViews();
+
+// =====================================
+// DATABASE CONNECTION
+// =====================================
 
 var connectionString =
     builder.Configuration.GetConnectionString("Portfolio");
+
 if (string.IsNullOrWhiteSpace(connectionString))
+{
     throw new InvalidOperationException(
         "Connection string 'Portfolio' is missing. Configure it with User Secrets.");
+}
 
-builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+builder.Services.AddSingleton(
+    NpgsqlDataSource.Create(connectionString));
+
+// =====================================
+// REPOSITORIES
+// =====================================
+
 builder.Services.AddScoped<CourseRepository>();
 builder.Services.AddScoped<ProjectRepository>();
+builder.Services.AddScoped<AuthRepository>();
+
+// =====================================
+// PASSWORD HASHER
+// =====================================
+
+builder.Services.AddScoped<PasswordHasher<AppUser>>();
+
+// =====================================
+// COOKIE AUTHENTICATION
+// =====================================
+
+builder.Services
+    .AddAuthentication(
+        CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Auth/Login";
+
+        options.LogoutPath = "/Auth/Logout";
+
+        options.AccessDeniedPath = "/Auth/Login";
+
+        options.Cookie.Name = "Portfolio.Auth";
+
+        options.Cookie.HttpOnly = true;
+
+        options.Cookie.SecurePolicy =
+      CookieSecurePolicy.SameAsRequest;
+
+        options.Cookie.SameSite =
+            SameSiteMode.Lax;
+
+        options.ExpireTimeSpan =
+            TimeSpan.FromDays(1);
+
+        options.SlidingExpiration = true;
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+// =====================================
+// MIDDLEWARE
+// =====================================
 
 if (!app.Environment.IsDevelopment())
 {
@@ -23,12 +85,22 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseStaticFiles();
+
 app.UseRouting();
+
+app.UseAuthentication();
+
 app.UseAuthorization();
+
+// =====================================
+// DEFAULT ROUTE
+// LOGIN IS THE FIRST PAGE
+// =====================================
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Auth}/{action=Login}/{id?}");
 
 app.Run();

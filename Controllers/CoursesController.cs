@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using portfolio.Data;
 using portfolio.Models;
 
 namespace Portfolio.Controllers;
 
+[Authorize]
 public class CoursesController : Controller
 {
     private readonly CourseRepository _courses;

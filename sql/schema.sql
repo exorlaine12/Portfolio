@@ -1,5 +1,11 @@
+
 DROP SCHEMA IF EXISTS portfolio CASCADE;
+
 CREATE SCHEMA portfolio;
+
+-- =========================================
+-- COURSE TABLE
+-- =========================================
 
 CREATE TABLE portfolio.course (
     course_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -8,24 +14,82 @@ CREATE TABLE portfolio.course (
     semester VARCHAR(50),
     academic_year VARCHAR(20),
     description TEXT,
+
     CONSTRAINT uq_course_code UNIQUE (code)
 );
 
+-- =========================================
+-- PROJECT TABLE
+-- =========================================
+
 CREATE TABLE portfolio.project (
     project_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    course_id BIGINT NOT NULL REFERENCES portfolio.course(course_id) ON DELETE RESTRICT,
+
+    course_id BIGINT NOT NULL
+        REFERENCES portfolio.course(course_id)
+        ON DELETE RESTRICT,
+
     title VARCHAR(150) NOT NULL,
     description TEXT,
     completed_date DATE,
     video_url VARCHAR(500),
-    CONSTRAINT chk_video_url CHECK (video_url IS NULL OR video_url LIKE 'https://%.%')
+
+    CONSTRAINT chk_video_url
+        CHECK (
+            video_url IS NULL
+            OR video_url LIKE 'https://%.%'
+        )
 );
+
+-- =========================================
+-- IMAGE TABLE
+-- =========================================
 
 CREATE TABLE portfolio.image (
     image_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    project_id BIGINT NOT NULL REFERENCES portfolio.project(project_id) ON DELETE CASCADE,
+
+    project_id BIGINT NOT NULL
+        REFERENCES portfolio.project(project_id)
+        ON DELETE CASCADE,
+
     public_url VARCHAR(500) NOT NULL,
     caption VARCHAR(200),
+
     CONSTRAINT uq_image_url UNIQUE (public_url),
-    CONSTRAINT chk_image_url CHECK (public_url LIKE 'http://%' OR public_url LIKE 'https://%')
+
+    CONSTRAINT chk_image_url
+        CHECK (
+            public_url LIKE 'http://%'
+            OR public_url LIKE 'https://%'
+        )
 );
+
+-- =========================================
+-- USER ACCOUNT TABLE
+-- =========================================
+
+CREATE TABLE portfolio.app_user (
+    user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    username VARCHAR(50) NOT NULL,
+
+    password_hash TEXT NOT NULL,
+
+    full_name VARCHAR(120) NOT NULL,
+
+    email VARCHAR(254),
+
+    bio TEXT,
+
+    profile_image_url VARCHAR(500),
+
+    created_at TIMESTAMPTZ NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_app_user_username
+        UNIQUE (username)
+);
+
+CREATE UNIQUE INDEX uq_app_user_email
+ON portfolio.app_user (LOWER(email))
+WHERE email IS NOT NULL;

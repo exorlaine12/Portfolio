@@ -1,0 +1,110 @@
+﻿@model portfolio.Models.AppUser
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<section class="profile-section">
+    <div class="container">
+
+        <div class="profile-heading">
+            <p class="section-label">ACCOUNT SETTINGS</p>
+            <h1>My Profile</h1>
+            <p>Manage your personal information.</p>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <div class="profile-card">
+
+            <div class="profile-cover"></div>
+
+            <div class="profile-content">
+
+                <div class="profile-avatar">
+
+                    @if (!string.IsNullOrWhiteSpace(
+                        Model.ProfileImageUrl))
+                    {
+                        <img src="@Model.ProfileImageUrl"
+                             alt="Profile picture" />
+                    }
+                    else
+                    {
+                        <div class="profile-placeholder">
+                            @(Model.FullName.Length > 0
+                                ? Model.FullName.Substring(0, 1).ToUpper()
+                                : "?")
+                        </div>
+                    }
+
+                </div>
+
+                <div class="profile-name">
+                    <h2>@Model.FullName</h2>
+                    <span>@@@Model.Username</span>
+                </div>
+
+                <div class="profile-details">
+
+                    <div class="profile-detail-item">
+                        <span>FULL NAME</span>
+                        <strong>@Model.FullName</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>USERNAME</span>
+                        <strong>@Model.Username</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>EMAIL ADDRESS</span>
+                        <strong>
+                            @(Model.Email ?? "Not provided")
+                        </strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>MEMBER SINCE</span>
+                        <strong>
+                            @Model.CreatedAt.ToString("MMMM dd, yyyy")
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-bio">
+                    <h3>About Me</h3>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.Bio)
+                            ? "You haven't added a bio yet."
+                            : Model.Bio)
+                    </p>
+                </div>
+
+                <div class="profile-actions">
+
+                    <a asp-action="EditProfile"
+                       class="auth-button">
+                        Edit Profile
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="profile-back">
+                        Back to Home
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>

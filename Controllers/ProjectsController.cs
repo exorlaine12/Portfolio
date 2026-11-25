@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using portfolio.Data;
 using portfolio.Models;
 
 namespace Portfolio.Controllers;
 
+[Authorize]
 public class ProjectsController : Controller
 {
     private readonly ProjectRepository _projects;

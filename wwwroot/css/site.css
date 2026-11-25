@@ -947,3 +947,371 @@ section {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================
+   AUTHENTICATION DESIGN
+========================================= */
+
+.auth-section {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px 20px;
+    background: linear-gradient(135deg, #f5f1ff, #fff7fa);
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 1000px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: white;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px #49366b18;
+}
+
+.auth-decoration {
+    padding: 65px 45px;
+    background: linear-gradient( 145deg, #49366b, #7464c8, #d99fbd );
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-star {
+    font-size: 5rem;
+    margin-bottom: 20px;
+}
+
+.auth-decoration h1 {
+    color: white;
+    font-size: 2.7rem;
+}
+
+.auth-decoration p {
+    line-height: 1.9;
+    color: #f3eafa;
+    max-width: 350px;
+}
+
+.auth-decoration-text {
+    font-size: .7rem;
+    letter-spacing: 3px;
+    margin-top: 35px;
+    font-weight: 700;
+}
+
+.auth-form-container {
+    padding: 55px 45px;
+}
+
+.auth-logo {
+    color: #7464c8;
+    font-weight: 800;
+    font-size: 1.2rem;
+    margin-bottom: 35px;
+}
+
+.auth-form-container h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    color: #747b91;
+    margin-bottom: 30px;
+}
+
+.auth-form-container .form-control {
+    padding: 13px 15px;
+    border-radius: 10px;
+    border: 1px solid #e6e0ef;
+}
+
+    .auth-form-container .form-control:focus {
+        border-color: #7464c8;
+        box-shadow: 0 0 0 .2rem #7464c822;
+    }
+
+.auth-button {
+    display: inline-block;
+    width: 100%;
+    padding: 14px 22px;
+    background: #7464c8;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .3s;
+}
+
+    .auth-button:hover {
+        background: #5b4eab;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+.auth-switch {
+    text-align: center;
+    margin-top: 25px;
+    color: #747b91;
+}
+
+    .auth-switch a {
+        color: #7464c8;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .auth-switch a:hover {
+            color: #49366b;
+        }
+
+/* =========================================
+   NAVIGATION AUTHENTICATION
+========================================= */
+
+.logout-button {
+    border: none;
+    background: #f7eaf0;
+    color: #b34f78;
+    border-radius: 9px;
+    padding: 9px 17px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+    .logout-button:hover {
+        background: #f2dce7;
+    }
+
+.profile-nav {
+    color: #7464c8 !important;
+    font-weight: 700;
+}
+
+/* =========================================
+   PROFILE PAGE
+========================================= */
+
+.profile-section {
+    padding: 75px 0;
+    min-height: 80vh;
+    background: #fbf9ff;
+}
+
+.profile-heading {
+    margin-bottom: 35px;
+}
+
+    .profile-heading h1 {
+        font-size: 2.8rem;
+    }
+
+    .profile-heading p:last-child {
+        color: #747b91;
+    }
+
+.profile-card {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #ece7f3;
+    box-shadow: 0 15px 45px #49366b10;
+}
+
+.profile-cover {
+    height: 180px;
+    background: linear-gradient( 120deg, #49366b, #7464c8, #e9a8c5 );
+}
+
+.profile-content {
+    padding: 0 45px 40px;
+}
+
+.profile-avatar {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 6px solid white;
+    background: #f0ecff;
+    overflow: hidden;
+    margin-top: -65px;
+    position: relative;
+}
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.profile-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #7464c8;
+}
+
+.profile-name {
+    margin: 15px 0 35px;
+}
+
+    .profile-name h2 {
+        font-size: 2rem;
+        margin-bottom: 5px;
+    }
+
+    .profile-name span {
+        color: #8c7f9d;
+    }
+
+.profile-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    border-top: 1px solid #eeeaf4;
+    border-bottom: 1px solid #eeeaf4;
+    padding: 30px 0;
+}
+
+.profile-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .profile-detail-item span {
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #9187a5;
+    }
+
+    .profile-detail-item strong {
+        color: #38304e;
+        overflow-wrap: anywhere;
+    }
+
+.profile-bio {
+    padding: 30px 0 20px;
+}
+
+    .profile-bio h3 {
+        font-size: 1.3rem;
+    }
+
+    .profile-bio p {
+        color: #747b91;
+        line-height: 1.8;
+    }
+
+.profile-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+    .profile-actions .auth-button {
+        width: auto;
+    }
+
+.profile-back {
+    display: inline-block;
+    padding: 13px 20px;
+    border: 1px solid #ded6ed;
+    border-radius: 10px;
+    color: #7464c8;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .profile-back:hover {
+        background: #f5f1ff;
+        color: #49366b;
+    }
+
+/* =========================================
+   EDIT PROFILE
+========================================= */
+
+.edit-profile-card {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 40px;
+    border: 1px solid #ece7f3;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px #49366b10;
+}
+
+    .edit-profile-card .form-control {
+        padding: 12px 15px;
+        border-radius: 10px;
+        border-color: #e6e0ef;
+    }
+
+        .edit-profile-card .form-control:focus {
+            border-color: #7464c8;
+            box-shadow: 0 0 0 .2rem #7464c822;
+        }
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media(max-width: 767px) {
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-decoration {
+        padding: 35px 30px;
+    }
+
+        .auth-decoration h1 {
+            font-size: 2rem;
+        }
+
+    .auth-star {
+        font-size: 3rem;
+    }
+
+    .auth-form-container {
+        padding: 35px 25px;
+    }
+
+    .profile-section {
+        padding: 45px 15px;
+    }
+
+    .profile-content {
+        padding: 0 22px 30px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .profile-heading h1 {
+        font-size: 2.2rem;
+    }
+
+    .edit-profile-card {
+        padding: 25px 20px;
+    }
+}

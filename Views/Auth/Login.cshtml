@@ -1,0 +1,97 @@
+﻿@model portfolio.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<section class="auth-section">
+    <div class="auth-container">
+
+        <div class="auth-decoration">
+            <span class="auth-star">✦</span>
+            <h1>Welcome Back!</h1>
+            <p>
+                Your creative journey continues here.
+                Sign in to explore your portfolio.
+            </p>
+            <div class="auth-decoration-text">
+                LEARN · CREATE · DEVELOP
+            </div>
+        </div>
+
+        <div class="auth-form-container">
+
+            <div class="auth-logo">✦ myportfolio</div>
+
+            <h2>Login to your account</h2>
+
+            <p class="auth-subtitle">
+                Enter your account details below.
+            </p>
+
+            <form asp-action="Login"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="returnUrl"
+                       value="@ViewBag.ReturnUrl" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Username"
+                           class="form-label"></label>
+
+                    <input asp-for="Username"
+                           class="form-control"
+                           placeholder="Enter username or email" />
+
+                    <span asp-validation-for="Username"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password"
+                           class="form-label"></label>
+
+                    <input asp-for="Password"
+                           class="form-control"
+                           placeholder="Enter password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe"
+                           class="form-check-input" />
+
+                    <label asp-for="RememberMe"
+                           class="form-check-label">
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit"
+                        class="auth-button">
+                    Login →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a asp-action="Register">Create Account</a>
+            </p>
+
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

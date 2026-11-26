@@ -1,0 +1,89 @@
+﻿@model portfolio.Models.Project
+
+<form method="post" enctype="multipart/form-data" id="projectForm">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input type="hidden" asp-for="ProjectId" />
+
+    <div class="mb-3">
+        <label asp-for="CourseId" class="form-label">Course</label>
+        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+            <option value="">-- Select course --</option>
+        </select>
+        <span asp-validation-for="CourseId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CompletedDate" class="form-label"></label>
+            <input asp-for="CompletedDate" type="date" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="VideoUrl" class="form-label"></label>
+            <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+            <span asp-validation-for="VideoUrl" class="text-danger"></span>
+        </div>
+    </div>
+
+    @* ---------- PHOTOS ---------- *@
+    <div class="mb-3">
+        <label class="form-label">Photos</label>
+
+        @if (Model.Images.Any())
+        {
+            <div class="existing-images">
+                @foreach (var img in Model.Images)
+                {
+                    <label class="existing-image">
+                        <img src="@img.PublicUrl" alt="Current photo" loading="lazy"
+                             onerror="this.classList.add('is-broken')" />
+                        <span class="existing-image-remove">
+                            <input type="checkbox" name="RemoveImageIds" value="@img.ImageId" /> Remove
+                        </span>
+                    </label>
+                }
+            </div>
+        }
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button"
+             aria-label="Add photos: drag and drop, or press Enter to choose files">
+            <div class="dropzone-icon">🖼️</div>
+            <p class="mb-1"><strong>Drag &amp; drop photos here</strong></p>
+            <p class="mb-1">or <span class="dropzone-browse">browse your files</span></p>
+            <small>JPG, PNG, GIF or WebP · up to 10 MB each · max 10 at a time</small>
+        </div>
+        <input type="file" id="imageFiles" name="imageFiles" class="d-none"
+               accept="image/png,image/jpeg,image/gif,image/webp" multiple />
+
+        <div id="dropzoneMsg" class="text-danger small mt-2" role="alert"></div>
+        <div id="previewGrid" class="preview-grid"></div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageUrls" class="form-label"></label>
+        <textarea asp-for="ImageUrls" class="form-control" rows="2"
+                  placeholder="https://example.com/image1.jpg"></textarea>
+        <div class="form-text">Optional. The link must point straight to the image file (a Google Drive or Instagram page link will not display as a picture &mdash; upload the photo above instead).</div>
+    </div>
+
+    @* ---------- LINKS ---------- *@
+    <div class="mb-4">
+        <label asp-for="LinksText" class="form-label"></label>
+        <textarea asp-for="LinksText" class="form-control" rows="4"
+                  placeholder="https://www.youtube.com/watch?v=...&#10;https://www.facebook.com/...&#10;https://www.instagram.com/p/...&#10;https://drive.google.com/file/d/..."></textarea>
+        <div class="form-text">YouTube, Facebook, Instagram, Google Drive or any other web address. They appear as clickable buttons on the project card. For Drive files, set sharing to &ldquo;Anyone with the link&rdquo; so visitors can open them.</div>
+    </div>
+
+    <button class="btn btn-primary-custom">Save project</button>
+    <a class="btn btn-outline-custom" asp-action="Index">Cancel</a>
+</form>

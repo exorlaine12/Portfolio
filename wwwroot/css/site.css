@@ -1315,3 +1315,219 @@ section {
         padding: 25px 20px;
     }
 }
+
+/* ============================================
+   PROJECT PHOTOS, UPLOADER AND LINKS
+   ============================================ */
+
+/* Upload drop zone */
+.dropzone {
+    border: 2px dashed #cfc7e8;
+    border-radius: 16px;
+    background: #faf8ff;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    transition: .2s;
+}
+
+    .dropzone:hover,
+    .dropzone:focus-visible,
+    .dropzone.is-dragover {
+        border-color: var(--purple);
+        background: #f1edff;
+        outline: none;
+    }
+
+.dropzone-icon {
+    font-size: 2.4rem;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.dropzone-browse {
+    color: var(--purple);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Previews of files chosen for upload */
+.preview-grid,
+.existing-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.existing-images {
+    margin: 0 0 14px;
+}
+
+.preview-item,
+.existing-image {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    margin: 0;
+}
+
+    .preview-item img,
+    .existing-image img {
+        display: block;
+        width: 100%;
+        height: 90px;
+        object-fit: cover;
+        background: #eee9ff;
+    }
+
+        .existing-image img.is-broken {
+            opacity: .35;
+        }
+
+.preview-remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: #000000b3;
+    color: #fff;
+    line-height: 1;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.preview-name {
+    display: block;
+    padding: 4px 8px;
+    font-size: .7rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.existing-image-remove {
+    display: block;
+    padding: 4px 8px;
+    font-size: .75rem;
+    cursor: pointer;
+}
+
+/* Photo carousel on project cards */
+.project-media {
+    position: relative;
+    height: 200px;
+    background: linear-gradient(135deg,#eee9ff,#fbeaf1 55%,#e8f2ef);
+}
+
+    .project-media .carousel-inner,
+    .project-media .carousel-item {
+        height: 100%;
+    }
+
+.project-media-btn {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+    .project-media-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* image failed to load (dead link) */
+    .project-media-btn.is-broken {
+        cursor: default;
+    }
+
+        .project-media-btn.is-broken img {
+            visibility: hidden;
+        }
+
+        .project-media-btn.is-broken::after {
+            content: "Image unavailable";
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+.project-media .carousel-control-prev-icon,
+.project-media .carousel-control-next-icon {
+    background-color: #00000066;
+    border-radius: 50%;
+    background-size: 55%;
+    width: 2rem;
+    height: 2rem;
+}
+
+.media-count {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: #000000a6;
+    color: #fff;
+    font-size: .7rem;
+    padding: 2px 9px;
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+/* Link buttons */
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.project-card a.link-chip {
+    display: inline-block;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    transition: .2s;
+}
+
+    .project-card a.link-chip:hover {
+        transform: translateY(-2px);
+        opacity: .9;
+    }
+
+.link-youtube {
+    background: #e62117;
+}
+
+.link-facebook {
+    background: #1877f2;
+}
+
+.link-instagram {
+    background: linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888);
+}
+
+.link-drive {
+    background: #188038;
+}
+
+.link-github {
+    background: #24292f;
+}
+
+.link-other {
+    background: #665b9f;
+}

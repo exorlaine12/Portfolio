@@ -71,6 +71,9 @@ public class ProjectRepository
         {
             project.Images =
                 await GetImagesAsync(project.ProjectId);
+
+            project.Links =
+                await GetLinksAsync(project.ProjectId);
         }
 
         return items;
@@ -99,6 +102,7 @@ public class ProjectRepository
         if (project is not null)
         {
             project.Images = await GetImagesAsync(id);
+            project.Links = await GetLinksAsync(id);
         }
 
         return project;
@@ -134,34 +138,84 @@ public class ProjectRepository
         return images;
     }
 
+    // GET PROJECT LINKS
+    private async Task<List<ProjectLink>> GetLinksAsync(long id)
+    {
+        await using var conn =
+            await _dataSource.OpenConnectionAsync();
+
+        await using var cmd = new NpgsqlCommand(@"
+            SELECT link_id, project_id, url, label
+            FROM portfolio.project_link
+            WHERE project_id = @id
+            ORDER BY link_id", conn);
+
+        cmd.Parameters.AddWithValue("id", id);
+
+        await using var r = await cmd.ExecuteReaderAsync();
+
+        var links = new List<ProjectLink>();
+
+        while (await r.ReadAsync())
+        {
+            links.Add(new ProjectLink
+            {
+                LinkId = r.GetInt64(0),
+                ProjectId = r.GetInt64(1),
+                Url = r.GetString(2),
+                Label = r.IsDBNull(3) ? null : r.GetString(3)
+            });
+        }
+
+        return links;
+    }
+
     // ADD NEW PROJECT
-    public Task AddWithImagesAsync(
+    public Task AddAsync(
         Project p,
-        List<string> urls)
-        => SaveWithImagesAsync(p, urls, false);
+        List<string> newImageUrls,
+        List<string> linkUrls)
+        => SaveAsync(p, newImageUrls, new List<long>(), linkUrls, false);
 
     // UPDATE EXISTING PROJECT
-    public Task UpdateWithImagesAsync(
+    // Returns the URLs of images that were removed (so their files can be deleted)
+    public Task<List<string>> UpdateAsync(
         Project p,
-        List<string> urls)
-        => SaveWithImagesAsync(p, urls, true);
+        List<string> newImageUrls,
+        List<long> removeImageIds,
+        List<string> linkUrls)
+        => SaveAsync(p, newImageUrls, removeImageIds, linkUrls, true);
 
-    // SAVE PROJECT AND IMAGES
-    private async Task SaveWithImagesAsync(
+    private static bool IsValidImageUrl(string x)
+    {
+        // Files uploaded through the site
+        if (x.StartsWith("/uploads/", StringComparison.Ordinal) &&
+            x.Length > "/uploads/".Length &&
+            !x.Contains("..") && !x.Contains('\\'))
+        {
+            return true;
+        }
+
+        return Uri.TryCreate(x, UriKind.Absolute, out var u) &&
+               (u.Scheme == Uri.UriSchemeHttp ||
+                u.Scheme == Uri.UriSchemeHttps);
+    }
+
+    // SAVE PROJECT, IMAGES AND LINKS
+    private async Task<List<string>> SaveAsync(
         Project p,
-        List<string> urls,
+        List<string> newImageUrls,
+        List<long> removeImageIds,
+        List<string> linkUrls,
         bool update)
     {
-        var cleanUrls = urls
+        var cleanUrls = newImageUrls
             .Select(x => x.Trim())
             .Where(x => x.Length > 0)
             .ToList();
 
         // Validate image URLs
-        if (cleanUrls.Any(x =>
-            !Uri.TryCreate(x, UriKind.Absolute, out var u) ||
-            (u.Scheme != Uri.UriSchemeHttp &&
-             u.Scheme != Uri.UriSchemeHttps)))
+        if (cleanUrls.Any(x => !IsValidImageUrl(x)))
         {
             throw new ArgumentException(
                 "Every image URL must start with http:// or https://.");
@@ -175,6 +229,8 @@ public class ProjectRepository
             throw new ArgumentException(
                 "Duplicate image URLs are not allowed.");
         }
+
+        var removedUrls = new List<string>();
 
         await using var conn =
             await _dataSource.OpenConnectionAsync();
@@ -254,17 +310,24 @@ public class ProjectRepository
                 }
             }
 
-            // Remove old images when updating
-            if (update)
+            // Remove only the images the user ticked "Remove" on
+            if (update && removeImageIds.Count > 0)
             {
                 await using var delete =
                     new NpgsqlCommand(@"
                         DELETE FROM portfolio.image
-                        WHERE project_id = @id", conn, tx);
+                        WHERE project_id = @id
+                          AND image_id = ANY(@ids)
+                        RETURNING public_url", conn, tx);
 
                 delete.Parameters.AddWithValue("id", id);
+                delete.Parameters.AddWithValue("ids", removeImageIds.ToArray());
 
-                await delete.ExecuteNonQueryAsync();
+                await using var rd = await delete.ExecuteReaderAsync();
+                while (await rd.ReadAsync())
+                {
+                    removedUrls.Add(rd.GetString(0));
+                }
             }
 
             // Insert new project images
@@ -282,13 +345,49 @@ public class ProjectRepository
                 await image.ExecuteNonQueryAsync();
             }
 
+            // Replace the project's links with the submitted list
+            if (update)
+            {
+                await using var clear =
+                    new NpgsqlCommand(@"
+                        DELETE FROM portfolio.project_link
+                        WHERE project_id = @id", conn, tx);
+
+                clear.Parameters.AddWithValue("id", id);
+                await clear.ExecuteNonQueryAsync();
+            }
+
+            foreach (var url in linkUrls)
+            {
+                await using var link =
+                    new NpgsqlCommand(@"
+                        INSERT INTO portfolio.project_link
+                        (project_id, url, label)
+                        VALUES (@id, @url, @label)", conn, tx);
+
+                link.Parameters.AddWithValue("id", id);
+                link.Parameters.AddWithValue("url", url);
+                link.Parameters.AddWithValue(
+                    "label", LinkHelper.Platform(url));
+
+                await link.ExecuteNonQueryAsync();
+            }
+
             await tx.CommitAsync();
+        }
+        catch (PostgresException ex) when (ex.SqlState == "23505")
+        {
+            await tx.RollbackAsync();
+            throw new ArgumentException(
+                "One of those images is already used by a project.");
         }
         catch
         {
             await tx.RollbackAsync();
             throw;
         }
+
+        return removedUrls;
     }
 
     // DELETE PROJECT

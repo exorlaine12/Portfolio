@@ -10,7 +10,9 @@ public class CourseRepository
 
     private static Course Read(NpgsqlDataReader r) => new()
     {
-        CourseId = r.GetInt64(0), Code = r.GetString(1), Name = r.GetString(2),
+        CourseId = r.GetInt64(0),
+        Code = r.GetString(1),
+        Name = r.GetString(2),
         Semester = r.IsDBNull(3) ? null : r.GetString(3),
         AcademicYear = r.IsDBNull(4) ? null : r.GetString(4),
         Description = r.IsDBNull(5) ? null : r.GetString(5)

@@ -2,12 +2,17 @@
 using Npgsql;
 using portfolio.Data;
 using portfolio.Models;
+using portfolio.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Display-only properties (CourseCode, Images, ...) are not posted by forms
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 
 // =====================================
 // DATABASE CONNECTION
@@ -32,6 +37,9 @@ builder.Services.AddSingleton(
 builder.Services.AddScoped<CourseRepository>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<AuthRepository>();
+
+// Saves uploaded project photos to wwwroot/uploads
+builder.Services.AddSingleton<ImageStorage>();
 
 // =====================================
 // PASSWORD HASHER

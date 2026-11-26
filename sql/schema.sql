@@ -61,6 +61,29 @@ CREATE TABLE portfolio.image (
         CHECK (
             public_url LIKE 'http://%'
             OR public_url LIKE 'https://%'
+            OR public_url LIKE '/uploads/%'
+        )
+);
+
+-- =========================================
+-- PROJECT LINK TABLE (YouTube, Facebook,
+-- Instagram, Google Drive, ...)
+-- =========================================
+
+CREATE TABLE portfolio.project_link (
+    link_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    project_id BIGINT NOT NULL
+        REFERENCES portfolio.project(project_id)
+        ON DELETE CASCADE,
+
+    url VARCHAR(500) NOT NULL,
+    label VARCHAR(60),
+
+    CONSTRAINT chk_project_link_url
+        CHECK (
+            url LIKE 'http://%'
+            OR url LIKE 'https://%'
         )
 );
 

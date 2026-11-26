@@ -1,7 +1,137 @@
-﻿@model List<portfolio.Models.Project>
-@{ ViewData["Title"] = "Projects"; }
-<section class="page-banner"><div class="container"><p class="eyebrow">WHAT I'VE BEEN CREATING</p><h1>Projects</h1><p>Experiments, coursework, and ideas brought to life.</p></div></section>
-<section class="container section-block"><div class="section-heading"><h2>All projects</h2><a class="btn btn-primary-custom" asp-action="Create">+ Add project</a></div>
-@if (!Model.Any()) { <div class="empty-state">No projects yet. Add your first project.</div> }
-else { <div class="row g-4">@foreach (var p in Model) { <div class="col-md-6 col-lg-4"><article class="project-card"><div class="project-placeholder">✧<small>@p.CourseCode</small></div><div class="project-card-body"><p class="card-kicker">@p.CourseName</p><h3>@p.Title</h3><p>@p.Description</p>@if (p.CompletedDate.HasValue) { <p class="muted-small">Completed: @p.CompletedDate.Value.ToString("MMM dd, yyyy")</p> }<div class="d-flex gap-2 flex-wrap">@if (!string.IsNullOrWhiteSpace(p.VideoUrl)) { <a class="btn btn-sm btn-light" href="@p.VideoUrl" target="_blank" rel="noopener">Video ↗</a> }<a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@p.ProjectId">Edit</a><form asp-action="Delete" asp-route-id="@p.ProjectId" method="post" onsubmit="return confirm('Delete this project and its images?');"><button class="btn btn-sm btn-outline-danger">Delete</button></form></div></div></article></div> }</div> }
+﻿@using portfolio.Models
+@model List<portfolio.Models.Project>
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">WHAT I'VE BEEN CREATING</p>
+        <h1>Projects</h1>
+        <p>Experiments, coursework, and ideas brought to life.</p>
+    </div>
 </section>
+
+<section class="container section-block">
+    <div class="section-heading">
+        <h2>All projects</h2>
+        <a class="btn btn-primary-custom" asp-action="Create">+ Add project</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">No projects yet. Add your first project.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var p in Model)
+            {
+                var images = p.Images.Where(i => LinkHelper.IsSafe(i.PublicUrl) || i.PublicUrl.StartsWith("/uploads/")).ToList();
+                var carouselId = $"carousel-{p.ProjectId}";
+
+                <div class="col-md-6 col-lg-4">
+                    <article class="project-card">
+
+                        @if (images.Count > 0)
+                        {
+                            <div id="@carouselId" class="carousel slide project-media" data-bs-ride="false">
+                                <div class="carousel-inner">
+                                    @for (var i = 0; i < images.Count; i++)
+                                    {
+                                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                                            <button type="button" class="project-media-btn"
+                                                    data-lightbox="@images[i].PublicUrl"
+                                                    data-title="@p.Title"
+                                                    aria-label="View photo @(i + 1) of @p.Title larger">
+                                                <img src="@images[i].PublicUrl"
+                                                     alt="@(images[i].Caption ?? p.Title)"
+                                                     loading="lazy"
+                                                     onerror="this.closest('.project-media-btn').classList.add('is-broken')" />
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                                @if (images.Count > 1)
+                                {
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                    <span class="media-count">@images.Count photos</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="project-placeholder">✧<small>@p.CourseCode</small></div>
+                        }
+
+                        <div class="project-card-body">
+                            <p class="card-kicker">@p.CourseName</p>
+                            <h3>@p.Title</h3>
+                            <p>@p.Description</p>
+
+                            @if (p.CompletedDate.HasValue)
+                            {
+                                <p class="muted-small">Completed: @p.CompletedDate.Value.ToString("MMM dd, yyyy")</p>
+                            }
+
+                            @if (LinkHelper.IsSafe(p.VideoUrl) || p.Links.Any(l => LinkHelper.IsSafe(l.Url)))
+                            {
+                                <div class="project-links">
+                                    @if (LinkHelper.IsSafe(p.VideoUrl))
+                                    {
+                                        <a class="link-chip link-youtube" href="@p.VideoUrl" target="_blank" rel="noopener noreferrer">▶ YouTube ↗</a>
+                                    }
+                                    @foreach (var l in p.Links.Where(l => LinkHelper.IsSafe(l.Url)))
+                                    {
+                                        var platform = LinkHelper.Platform(l.Url);
+                                        <a class="link-chip @LinkHelper.Css(platform)" href="@l.Url" target="_blank" rel="noopener noreferrer">@platform ↗</a>
+                                    }
+                                </div>
+                            }
+
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a class="btn btn-sm btn-light" asp-action="Edit" asp-route-id="@p.ProjectId">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@p.ProjectId" method="post"
+                                      onsubmit="return confirm('Delete this project and its images?');">
+                                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<div class="modal fade" id="lightbox" tabindex="-1" aria-label="Photo viewer" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <button type="button" class="btn-close btn-close-white ms-auto mb-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            <img id="lightboxImg" class="img-fluid rounded mx-auto d-block" alt="" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            var modalEl = document.getElementById('lightbox');
+            var img = document.getElementById('lightboxImg');
+            document.addEventListener('click', function(e) {
+                var btn = e.target.closest('[data-lightbox]');
+                if (!btn || btn.classList.contains('is-broken')) return;
+                img.src = btn.getAttribute('data-lightbox');
+                img.alt = btn.getAttribute('data-title') || '';
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            });
+        })();
+    </script>
+}

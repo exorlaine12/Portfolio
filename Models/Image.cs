@@ -9,7 +9,7 @@ public class Image
 
     [Required]
     [StringLength(500)]
-    [RegularExpression(@"^https?://.+", ErrorMessage = "Must start with http:// or https://")]
+    [RegularExpression(@"^(https?://|/uploads/).+", ErrorMessage = "Must be an http(s) link or an uploaded file")]
     public string PublicUrl { get; set; } = string.Empty;
 
     [StringLength(200)]

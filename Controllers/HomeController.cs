@@ -1,32 +1,21 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using portfolio.Data;
 using Portfolio.Models;
 using System.Diagnostics;
 
 namespace Portfolio.Controllers;
 
-[Authorize]
+// Open to everyone: the error page must also work for visitors
+// who have no account.
+[AllowAnonymous]
 public class HomeController : Controller
 {
-    private readonly ProjectRepository _projects;
-    private readonly CourseRepository _courses;
-
-    public HomeController(
-        ProjectRepository projects,
-        CourseRepository courses)
+    // The first page of the site is now the public viewer page.
+    // This keeps old /Home links working.
+    public IActionResult Index()
     {
-        _projects = projects;
-        _courses = courses;
-    }
-
-    public async Task<IActionResult> Index()
-    {
-        ViewBag.CourseCount =
-            (await _courses.GetAllAsync()).Count;
-
-        return View(await _projects.GetAllAsync());
+        return RedirectToAction("Index", "Viewer");
     }
 
     public IActionResult Privacy()

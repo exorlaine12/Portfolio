@@ -33,7 +33,7 @@ public class AuthController : Controller
     public IActionResult Login(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Viewer");
 
         ViewBag.ReturnUrl = returnUrl;
 
@@ -91,7 +91,7 @@ public class AuthController : Controller
             return LocalRedirect(returnUrl);
         }
 
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Viewer");
     }
 
     // =====================================
@@ -100,10 +100,12 @@ public class AuthController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult Register()
+    public IActionResult Register(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Viewer");
+
+        ViewBag.ReturnUrl = returnUrl;
 
         return View(new RegisterViewModel());
     }
@@ -112,8 +114,11 @@ public class AuthController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(
-        RegisterViewModel model)
+        RegisterViewModel model,
+        string? returnUrl = null)
     {
+        ViewBag.ReturnUrl = returnUrl;
+
         if (!ModelState.IsValid)
             return View(model);
 
@@ -162,7 +167,13 @@ public class AuthController : Controller
 
         await SignInUser(user, false);
 
-        return RedirectToAction("Index", "Home");
+        if (!string.IsNullOrWhiteSpace(returnUrl) &&
+            Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+
+        return RedirectToAction("Index", "Viewer");
     }
 
     // =====================================
@@ -286,7 +297,8 @@ public class AuthController : Controller
         await HttpContext.SignOutAsync(
             CookieAuthenticationDefaults.AuthenticationScheme);
 
-        return RedirectToAction(nameof(Login));
+        // Back to the public viewer page
+        return RedirectToAction("Index", "Viewer");
     }
 
     // =====================================

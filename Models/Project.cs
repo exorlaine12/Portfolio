@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace portfolio.Models;
 
@@ -30,6 +31,12 @@ public class Project
     public string CourseName { get; set; } = string.Empty;
     public List<Image> Images { get; set; } = new();
     public List<ProjectLink> Links { get; set; } = new();
+
+    // The user who added the project. Display only and never read from a
+    // posted form ([BindNever]), so nobody can claim a project for another user.
+    [BindNever] public long? UserId { get; set; }
+    [BindNever] public string? OwnerName { get; set; }
+    [BindNever] public string? OwnerUsername { get; set; }
 
     // Form input
     [Display(Name = "Or paste image URLs (one per line)")]

@@ -21,7 +21,10 @@ public class ProjectRepository
         CompletedDate = r.IsDBNull(4) ? null : r.GetDateTime(4),
         VideoUrl = r.IsDBNull(5) ? null : r.GetString(5),
         CourseCode = r.GetString(6),
-        CourseName = r.GetString(7)
+        CourseName = r.GetString(7),
+        UserId = r.IsDBNull(8) ? null : r.GetInt64(8),
+        OwnerName = r.IsDBNull(9) ? null : r.GetString(9),
+        OwnerUsername = r.IsDBNull(10) ? null : r.GetString(10)
     };
 
     // READ IMAGE
@@ -34,6 +37,7 @@ public class ProjectRepository
     };
 
     // PROJECT SQL QUERY
+    // (the course, and the user who added the project)
     private const string SelectSql = @"
         SELECT
             p.project_id,
@@ -43,41 +47,78 @@ public class ProjectRepository
             p.completed_date,
             p.video_url,
             c.code,
-            c.name
+            c.name,
+            p.user_id,
+            u.full_name,
+            u.username
         FROM portfolio.project p
         JOIN portfolio.course c
-            ON c.course_id = p.course_id";
+            ON c.course_id = p.course_id
+        LEFT JOIN portfolio.app_user u
+            ON u.user_id = p.user_id";
 
-    // GET ALL PROJECTS WITH IMAGES
-    public async Task<List<Project>> GetAllAsync()
+    // GET PROJECTS (optionally only one user's, or only one course's)
+    private async Task<List<Project>> QueryAsync(
+        long? userId,
+        long? courseId,
+        string orderBy,
+        int? limit = null)
     {
+        var where = new List<string>();
+        if (userId.HasValue) where.Add("p.user_id = @uid");
+        if (courseId.HasValue) where.Add("p.course_id = @cid");
+
+        // orderBy is always one of the fixed strings below, never user input
+        var sql = SelectSql
+                  + (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : "")
+                  + " ORDER BY " + orderBy
+                  + (limit.HasValue ? " LIMIT @limit" : "");
+
         await using var conn =
             await _dataSource.OpenConnectionAsync();
 
         var items = new List<Project>();
 
-        await using (var cmd = new NpgsqlCommand(
-            SelectSql + " ORDER BY c.code, p.title", conn))
-        await using (var r = await cmd.ExecuteReaderAsync())
+        await using (var cmd = new NpgsqlCommand(sql, conn))
         {
+            if (userId.HasValue)
+                cmd.Parameters.AddWithValue("uid", userId.Value);
+
+            if (courseId.HasValue)
+                cmd.Parameters.AddWithValue("cid", courseId.Value);
+
+            if (limit.HasValue)
+                cmd.Parameters.AddWithValue("limit", limit.Value);
+
+            await using var r = await cmd.ExecuteReaderAsync();
+
             while (await r.ReadAsync())
             {
                 items.Add(ReadProject(r));
             }
         }
 
-        // Retrieve images associated with each project
-        foreach (var project in items)
-        {
-            project.Images =
-                await GetImagesAsync(project.ProjectId);
-
-            project.Links =
-                await GetLinksAsync(project.ProjectId);
-        }
+        await LoadImagesAndLinksAsync(conn, items);
 
         return items;
     }
+
+    // GET ALL PROJECTS WITH IMAGES
+    // Sorted by course code and title, or newest first.
+    public Task<List<Project>> GetAllAsync(
+        long? userId = null,
+        long? courseId = null,
+        bool newestFirst = false)
+        => QueryAsync(
+            userId,
+            courseId,
+            newestFirst
+                ? "p.project_id DESC"
+                : "c.code, p.title, p.project_id");
+
+    // GET THE NEWEST PROJECTS (viewer home page)
+    public Task<List<Project>> GetLatestAsync(int count)
+        => QueryAsync(null, null, "p.project_id DESC", count);
 
     // GET PROJECT BY ID
     public async Task<Project?> GetByIdAsync(long id)
@@ -85,15 +126,15 @@ public class ProjectRepository
         await using var conn =
             await _dataSource.OpenConnectionAsync();
 
-        await using var cmd = new NpgsqlCommand(
-            SelectSql + " WHERE p.project_id = @id", conn);
-
-        cmd.Parameters.AddWithValue("id", id);
-
         Project? project;
 
-        await using (var r = await cmd.ExecuteReaderAsync())
+        await using (var cmd = new NpgsqlCommand(
+            SelectSql + " WHERE p.project_id = @id", conn))
         {
+            cmd.Parameters.AddWithValue("id", id);
+
+            await using var r = await cmd.ExecuteReaderAsync();
+
             project = await r.ReadAsync()
                 ? ReadProject(r)
                 : null;
@@ -101,90 +142,94 @@ public class ProjectRepository
 
         if (project is not null)
         {
-            project.Images = await GetImagesAsync(id);
-            project.Links = await GetLinksAsync(id);
+            await LoadImagesAndLinksAsync(
+                conn,
+                new List<Project> { project });
         }
 
         return project;
     }
 
-    // GET PROJECT IMAGES
-    private async Task<List<Image>> GetImagesAsync(long id)
+    // Loads the photos and the links of all the given projects
+    // with two queries (instead of two queries per project).
+    private static async Task LoadImagesAndLinksAsync(
+        NpgsqlConnection conn,
+        List<Project> items)
     {
-        await using var conn =
-            await _dataSource.OpenConnectionAsync();
+        if (items.Count == 0)
+            return;
 
-        await using var cmd = new NpgsqlCommand(@"
+        var byId = items.ToDictionary(p => p.ProjectId);
+        var ids = byId.Keys.ToArray();
+
+        // PROJECT IMAGES
+        await using (var cmd = new NpgsqlCommand(@"
             SELECT
                 image_id,
                 project_id,
                 public_url,
                 caption
             FROM portfolio.image
-            WHERE project_id = @id
-            ORDER BY image_id", conn);
-
-        cmd.Parameters.AddWithValue("id", id);
-
-        await using var r = await cmd.ExecuteReaderAsync();
-
-        var images = new List<Image>();
-
-        while (await r.ReadAsync())
+            WHERE project_id = ANY(@ids)
+            ORDER BY image_id", conn))
         {
-            images.Add(ReadImage(r));
+            cmd.Parameters.AddWithValue("ids", ids);
+
+            await using var r = await cmd.ExecuteReaderAsync();
+
+            while (await r.ReadAsync())
+            {
+                var image = ReadImage(r);
+
+                if (byId.TryGetValue(image.ProjectId, out var owner))
+                    owner.Images.Add(image);
+            }
         }
 
-        return images;
-    }
-
-    // GET PROJECT LINKS
-    private async Task<List<ProjectLink>> GetLinksAsync(long id)
-    {
-        await using var conn =
-            await _dataSource.OpenConnectionAsync();
-
-        await using var cmd = new NpgsqlCommand(@"
+        // PROJECT LINKS
+        await using (var cmd = new NpgsqlCommand(@"
             SELECT link_id, project_id, url, label
             FROM portfolio.project_link
-            WHERE project_id = @id
-            ORDER BY link_id", conn);
-
-        cmd.Parameters.AddWithValue("id", id);
-
-        await using var r = await cmd.ExecuteReaderAsync();
-
-        var links = new List<ProjectLink>();
-
-        while (await r.ReadAsync())
+            WHERE project_id = ANY(@ids)
+            ORDER BY link_id", conn))
         {
-            links.Add(new ProjectLink
-            {
-                LinkId = r.GetInt64(0),
-                ProjectId = r.GetInt64(1),
-                Url = r.GetString(2),
-                Label = r.IsDBNull(3) ? null : r.GetString(3)
-            });
-        }
+            cmd.Parameters.AddWithValue("ids", ids);
 
-        return links;
+            await using var r = await cmd.ExecuteReaderAsync();
+
+            while (await r.ReadAsync())
+            {
+                var link = new ProjectLink
+                {
+                    LinkId = r.GetInt64(0),
+                    ProjectId = r.GetInt64(1),
+                    Url = r.GetString(2),
+                    Label = r.IsDBNull(3) ? null : r.GetString(3)
+                };
+
+                if (byId.TryGetValue(link.ProjectId, out var owner))
+                    owner.Links.Add(link);
+            }
+        }
     }
 
-    // ADD NEW PROJECT
+    // ADD NEW PROJECT (it belongs to ownerId, the signed-in user)
     public Task AddAsync(
         Project p,
+        long ownerId,
         List<string> newImageUrls,
         List<string> linkUrls)
-        => SaveAsync(p, newImageUrls, new List<long>(), linkUrls, false);
+        => SaveAsync(p, ownerId, newImageUrls, new List<long>(), linkUrls, false);
 
-    // UPDATE EXISTING PROJECT
+    // UPDATE EXISTING PROJECT (only its owner can do it)
     // Returns the URLs of images that were removed (so their files can be deleted)
     public Task<List<string>> UpdateAsync(
         Project p,
+        long ownerId,
         List<string> newImageUrls,
         List<long> removeImageIds,
         List<string> linkUrls)
-        => SaveAsync(p, newImageUrls, removeImageIds, linkUrls, true);
+        => SaveAsync(p, ownerId, newImageUrls, removeImageIds, linkUrls, true);
 
     private static bool IsValidImageUrl(string x)
     {
@@ -204,6 +249,7 @@ public class ProjectRepository
     // SAVE PROJECT, IMAGES AND LINKS
     private async Task<List<string>> SaveAsync(
         Project p,
+        long ownerId,
         List<string> newImageUrls,
         List<long> removeImageIds,
         List<string> linkUrls,
@@ -240,6 +286,23 @@ public class ProjectRepository
 
         try
         {
+            // A project can only be filed under one of the user's own courses
+            await using (var own = new NpgsqlCommand(@"
+                SELECT 1
+                FROM portfolio.course
+                WHERE course_id = @cid
+                  AND user_id = @uid", conn, tx))
+            {
+                own.Parameters.AddWithValue("cid", p.CourseId);
+                own.Parameters.AddWithValue("uid", ownerId);
+
+                if (await own.ExecuteScalarAsync() is null)
+                {
+                    throw new ArgumentException(
+                        "Please choose one of your own courses.");
+                }
+            }
+
             long id = p.ProjectId;
 
             string sql = update
@@ -251,10 +314,12 @@ public class ProjectRepository
                         description = @desc,
                         completed_date = @completed,
                         video_url = @video
-                    WHERE project_id = @id"
+                    WHERE project_id = @id
+                      AND user_id = @uid"
                 : @"
                     INSERT INTO portfolio.project
                     (
+                        user_id,
                         course_id,
                         title,
                         description,
@@ -263,6 +328,7 @@ public class ProjectRepository
                     )
                     VALUES
                     (
+                        @uid,
                         @cid,
                         @title,
                         @desc,
@@ -274,6 +340,9 @@ public class ProjectRepository
             await using (var cmd =
                 new NpgsqlCommand(sql, conn, tx))
             {
+                cmd.Parameters.AddWithValue(
+                    "uid", ownerId);
+
                 cmd.Parameters.AddWithValue(
                     "cid", p.CourseId);
 
@@ -390,18 +459,21 @@ public class ProjectRepository
         return removedUrls;
     }
 
-    // DELETE PROJECT
-    public async Task DeleteAsync(long id)
+    // DELETE PROJECT (only its owner can do it)
+    // Returns false when the project does not exist or belongs to somebody else.
+    public async Task<bool> DeleteAsync(long id, long ownerId)
     {
         await using var conn =
             await _dataSource.OpenConnectionAsync();
 
         await using var cmd = new NpgsqlCommand(@"
             DELETE FROM portfolio.project
-            WHERE project_id = @id", conn);
+            WHERE project_id = @id
+              AND user_id = @uid", conn);
 
         cmd.Parameters.AddWithValue("id", id);
+        cmd.Parameters.AddWithValue("uid", ownerId);
 
-        await cmd.ExecuteNonQueryAsync();
+        return await cmd.ExecuteNonQueryAsync() > 0;
     }
 }

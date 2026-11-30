@@ -1,0 +1,31 @@
+﻿@model List<portfolio.Models.Course>
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">OUR LEARNING JOURNEY</p>
+        <h1>Courses</h1>
+        <p>Every course our members have added, and who added it.</p>
+    </div>
+</section>
+
+<section class="container section-block">
+    <div class="section-heading">
+        <h2>All courses <span class="count-badge">@Model.Count</span></h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">No courses have been added yet.</div>
+    }
+    else
+    {
+        <partial name="_CourseTable"
+                 model="@(new CourseTableModel(Model))" />
+    }
+</section>
+
+ 

@@ -32,9 +32,21 @@
                 Fill in your information to get started.
             </p>
 
+            @if (!string.IsNullOrWhiteSpace(ViewBag.ReturnUrl as string))
+            {
+                <div class="alert alert-info">
+                    Please login or register first. Then you can
+                    change your profile, courses and projects.
+                </div>
+            }
+
             <form asp-action="Register" method="post">
 
                 @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="returnUrl"
+                       value="@ViewBag.ReturnUrl" />
 
                 <div asp-validation-summary="ModelOnly"
                      class="text-danger mb-3">
@@ -109,7 +121,8 @@
 
             <p class="auth-switch">
                 Already have an account?
-                <a asp-action="Login">Login here</a>
+                <a asp-action="Login"
+                   asp-route-returnUrl="@(ViewBag.ReturnUrl as string)">Login here</a>
             </p>
 
         </div>

@@ -1,17 +1,17 @@
 ﻿@model List<portfolio.Models.Course>
 @{
-    ViewData["Title"] = "Courses";
+    ViewData["Title"] = "My Courses";
 }
-<section class="page-banner"><div class="container"><p class="eyebrow">MY LEARNING JOURNEY</p><h1>Courses</h1><p>Subjects and learning experiences that shaped my skills.</p></div></section>
+<section class="page-banner"><div class="container"><p class="eyebrow">MY LEARNING JOURNEY</p><h1>My Courses</h1><p>The courses you added. Everyone can see them on the public Courses page.</p></div></section>
 <section class="container section-block">
-    <div class="section-heading"><h2>Course list</h2><a class="btn btn-primary-custom" asp-action="Create">+ Add course</a></div>
+    <div class="section-heading"><h2>My course list</h2><div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-custom" asp-controller="Viewer" asp-action="Courses">View public page</a><a class="btn btn-primary-custom" asp-action="Create">+ Add course</a></div></div>
     @if (TempData["Error"] is string error)
     {
         <div class="alert alert-warning">@error</div>
     }
     @if (!Model.Any())
     {
-        <div class="empty-state">No courses found. Add your first course.</div>
+        <div class="empty-state">You haven't added any courses yet. Add your first course.</div>
     }
     else
     {

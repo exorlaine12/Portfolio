@@ -7,6 +7,9 @@ using portfolio.Services;
 
 namespace Portfolio.Controllers;
 
+// "My projects": add, edit and delete the projects of the signed-in user.
+// Visitors who are not logged in are sent to the login page.
+// (Everybody can see all projects on the public viewer pages.)
 [Authorize]
 public class ProjectsController : Controller
 {
@@ -33,7 +36,11 @@ public class ProjectsController : Controller
         _images = images;
     }
 
-    public async Task<IActionResult> Index() => View(await _projects.GetAllAsync());
+    // The id of the signed-in user
+    private long UserId => User.GetUserId() ?? throw new UnauthorizedAccessException();
+
+    // Only the projects of the signed-in user
+    public async Task<IActionResult> Index() => View(await _projects.GetAllAsync(userId: UserId));
 
     public async Task<IActionResult> Create()
     {
@@ -59,7 +66,7 @@ public class ProjectsController : Controller
             var imageUrls = SplitLines(project.ImageUrls);
             imageUrls.InsertRange(0, uploaded);
 
-            await _projects.AddAsync(project, imageUrls, links);
+            await _projects.AddAsync(project, UserId, imageUrls, links);
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
@@ -74,7 +81,10 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Edit(long id)
     {
         var project = await _projects.GetByIdAsync(id);
-        if (project is null) return NotFound();
+
+        // Somebody else's project looks the same as a project that doesn't exist
+        if (project is null || project.UserId != UserId) return NotFound();
+
         project.LinksText = string.Join(Environment.NewLine, project.Links.Select(l => l.Url));
         await LoadCourses(project.CourseId);
         return View(project);
@@ -86,6 +96,11 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Edit(long id, Project project, List<IFormFile>? imageFiles)
     {
         if (id != project.ProjectId) return BadRequest();
+
+        // Check the owner before anything is saved or uploaded
+        var existing = await _projects.GetByIdAsync(id);
+        if (existing is null || existing.UserId != UserId) return NotFound();
+
         if (!ModelState.IsValid) { await ReloadForEdit(project); return View(project); }
 
         var uploaded = new List<string>();
@@ -100,7 +115,7 @@ public class ProjectsController : Controller
             imageUrls.InsertRange(0, uploaded);
 
             var removed = await _projects.UpdateAsync(
-                project, imageUrls, project.RemoveImageIds ?? new List<long>(), links);
+                project, UserId, imageUrls, project.RemoveImageIds ?? new List<long>(), links);
 
             // Database is updated, now it is safe to delete the old files
             _images.Delete(removed);
@@ -119,17 +134,19 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Delete(long id)
     {
         var project = await _projects.GetByIdAsync(id);
-        await _projects.DeleteAsync(id);
+        if (project is null || project.UserId != UserId) return NotFound();
 
-        if (project is not null)
+        // false = it was removed (or taken over) in the meantime
+        if (await _projects.DeleteAsync(id, UserId))
             _images.Delete(project.Images.Select(i => i.PublicUrl));
 
         return RedirectToAction(nameof(Index));
     }
 
+    // The course list only offers the signed-in user's own courses
     private async Task LoadCourses(long? selected = null)
     {
-        ViewBag.Courses = new SelectList(await _courses.GetAllAsync(), "CourseId", "Code", selected);
+        ViewBag.Courses = new SelectList(await _courses.GetAllAsync(userId: UserId), "CourseId", "Code", selected);
     }
 
     // Re-show the Edit form after an error: the existing photos are not posted back.

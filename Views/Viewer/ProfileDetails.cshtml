@@ -1,0 +1,136 @@
+﻿@model portfolio.Models.ProfileDetailsViewModel
+
+@{
+    var profile = Model.Profile;
+
+    ViewData["Title"] = profile.FullName;
+
+    var initial = TextHelper.Initial(profile.FullName);
+
+    var isMe = User.Identity?.IsAuthenticated == true &&
+               User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                   == profile.UserId.ToString();
+}
+
+@* A public profile. It shows no e-mail address and has no edit buttons. *@
+
+<section class="profile-section">
+    <div class="container">
+
+        <div class="profile-heading">
+            <a class="back-link" asp-action="Profiles">← All profiles</a>
+            <p class="section-label">PROFILE</p>
+            <h1>@profile.FullName</h1>
+        </div>
+
+        <div class="profile-card">
+
+            <div class="profile-cover"></div>
+
+            <div class="profile-content">
+
+                <div class="profile-avatar">
+                    @if (LinkHelper.IsSafe(profile.ProfileImageUrl))
+                    {
+                        <img src="@profile.ProfileImageUrl"
+                             alt="Profile picture of @profile.FullName"
+                             onerror="this.remove()" />
+                    }
+                    else
+                    {
+                        <div class="profile-placeholder">@initial</div>
+                    }
+                </div>
+
+                <div class="profile-name">
+                    <h2>
+                        @profile.FullName
+
+                        @if (isMe)
+                        {
+                            <span class="you-pill">You</span>
+                        }
+                    </h2>
+                    <span>@@@profile.Username</span>
+                </div>
+
+                <div class="profile-details">
+
+                    <div class="profile-detail-item">
+                        <span>USERNAME</span>
+                        <strong>@profile.Username</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>MEMBER SINCE</span>
+                        <strong>@profile.CreatedAt.ToString("MMMM dd, yyyy")</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>COURSES</span>
+                        <strong>@profile.CourseCount</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>PROJECTS</span>
+                        <strong>@profile.ProjectCount</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-bio">
+                    <h3>About</h3>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(profile.Bio)
+                            ? "This member hasn't added a bio yet."
+                            : profile.Bio)
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section-block detail-block">
+    <div class="section-heading">
+        <h2>Courses <span class="count-badge">@Model.Courses.Count</span></h2>
+    </div>
+
+    @if (!Model.Courses.Any())
+    {
+        <div class="empty-state">@profile.FullName hasn't added any courses yet.</div>
+    }
+    else
+    {
+        <partial name="_CourseTable"
+                 model="@(new CourseTableModel(Model.Courses, false))" />
+    }
+</section>
+
+<section class="container section-block detail-block">
+    <div class="section-heading">
+        <h2>Projects <span class="count-badge">@Model.Projects.Count</span></h2>
+    </div>
+
+    @if (!Model.Projects.Any())
+    {
+        <div class="empty-state">@profile.FullName hasn't added any projects yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var project in Model.Projects)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <partial name="_ProjectCard" model="project" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<partial name="_Lightbox" />
+
+  

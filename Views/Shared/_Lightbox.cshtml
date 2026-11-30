@@ -1,0 +1,24 @@
+﻿@* Opens a project photo in a large window. Used with _ProjectCard. *@
+
+<div class="modal fade" id="lightbox" tabindex="-1" aria-label="Photo viewer" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <button type="button" class="btn-close btn-close-white ms-auto mb-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            <img id="lightboxImg" class="img-fluid rounded mx-auto d-block" alt="" />
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var modalEl = document.getElementById('lightbox');
+        var img = document.getElementById('lightboxImg');
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-lightbox]');
+            if (!btn || btn.classList.contains('is-broken')) return;
+            img.src = btn.getAttribute('data-lightbox');
+            img.alt = btn.getAttribute('data-title') || '';
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        });
+    })();
+</script>

@@ -1,0 +1,61 @@
+﻿@model portfolio.Models.Project
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">PROJECT</p>
+        <h1>@Model.Title</h1>
+        <p>@Model.CourseCode · @Model.CourseName</p>
+    </div>
+</section>
+
+<section class="container section-block">
+    <a class="back-link" asp-action="Projects">← All projects</a>
+
+    <div class="row g-4 justify-content-center">
+
+        <div class="col-lg-8 project-full">
+            <partial name="_ProjectCard" model="Model" />
+        </div>
+
+        <div class="col-lg-4">
+            <div class="soft-panel side-facts">
+
+                <div class="fact">
+                    <span>ADDED BY</span>
+                    <strong>
+                        <partial name="_Owner"
+                                 model="@(new OwnerRef(Model.UserId, Model.OwnerName, Model.OwnerUsername))" />
+                    </strong>
+                </div>
+
+                <div class="fact">
+                    <span>COURSE</span>
+                    <strong>
+                        <a class="course-link"
+                           asp-action="CourseDetails"
+                           asp-route-id="@Model.CourseId">@Model.CourseCode · @Model.CourseName</a>
+                    </strong>
+                </div>
+
+                <div class="fact">
+                    <span>COMPLETED</span>
+                    <strong>
+                        @(Model.CompletedDate.HasValue
+                            ? Model.CompletedDate.Value.ToString("MMMM dd, yyyy")
+                            : "-")
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<partial name="_Lightbox" />
+
+ 

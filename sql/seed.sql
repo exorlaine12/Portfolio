@@ -50,3 +50,18 @@ VALUES
     'https://i.imgur.com/6WmXQfL.png',
     'Calculator Icon'
 );
+
+-- =========================================
+-- WHO ADDED THESE?
+-- =========================================
+-- The rows above have no owner yet (nobody has registered when you run
+-- this file on a fresh database), so the viewer pages show "Not assigned"
+-- and nobody can edit them. After you register an account, give them to it:
+--
+--   UPDATE portfolio.course  SET user_id =
+--       (SELECT user_id FROM portfolio.app_user WHERE username = 'your_username')
+--   WHERE user_id IS NULL;
+--
+--   UPDATE portfolio.project SET user_id =
+--       (SELECT user_id FROM portfolio.app_user WHERE username = 'your_username')
+--   WHERE user_id IS NULL;

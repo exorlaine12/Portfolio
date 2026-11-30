@@ -1,0 +1,23 @@
+﻿@model string
+
+@{
+    ViewData["Title"] = "Not found";
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">404</p>
+        <h1>Not found</h1>
+        <p>We couldn't find that @Model.</p>
+    </div>
+</section>
+
+<section class="container section-block">
+    <div class="empty-state">
+        <p>It may have been removed, or the link may be wrong.</p>
+
+        <a class="btn btn-primary-custom" asp-controller="Viewer" asp-action="Index">Back to Home</a>
+    </div>
+</section>
+
+ 

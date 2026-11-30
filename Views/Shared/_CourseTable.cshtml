@@ -1,0 +1,82 @@
+﻿@model portfolio.Models.CourseTableModel
+
+@* A read-only list of courses (no edit or delete buttons here).
+   On a wide screen "Added by", semester and year are their own columns.
+   On a phone those columns are hidden and the same facts appear under the course name,
+   so "who added this course" is always visible without scrolling sideways. *@
+
+<div class="table-responsive soft-panel">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Course name</th>
+                <th class="d-none d-md-table-cell">Semester</th>
+                <th class="d-none d-md-table-cell">Academic year</th>
+                @if (Model.ShowOwner)
+                {
+                    <th class="d-none d-md-table-cell">Added by</th>
+                }
+                <th class="text-end">Projects</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.Courses)
+            {
+                var term = string.Join(" · ", new[] { c.Semester, c.AcademicYear }
+                    .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+                <tr>
+                    <td><span class="code-pill">@c.Code</span></td>
+
+                    <td>
+                        <a class="course-link"
+                           asp-controller="Viewer"
+                           asp-action="CourseDetails"
+                           asp-route-id="@c.CourseId">
+                            <strong>@c.Name</strong>
+                        </a>
+
+                        @if (!string.IsNullOrWhiteSpace(c.Description))
+                        {
+                            <div class="muted-small course-desc">@c.Description</div>
+                        }
+
+                        @* phones only *@
+                        @if (Model.ShowOwner || term.Length > 0)
+                        {
+                            <div class="course-meta-mobile d-md-none">
+                                @if (Model.ShowOwner)
+                                {
+                                    <span class="course-meta-owner">
+                                        <span class="course-meta-label">Added by</span>
+                                        <partial name="_Owner"
+                                                 model="@(new OwnerRef(c.UserId, c.OwnerName, c.OwnerUsername))" />
+                                    </span>
+                                }
+
+                                @if (term.Length > 0)
+                                {
+                                    <span class="course-meta-term">@term</span>
+                                }
+                            </div>
+                        }
+                    </td>
+
+                    <td class="d-none d-md-table-cell">@c.Semester</td>
+                    <td class="d-none d-md-table-cell">@c.AcademicYear</td>
+
+                    @if (Model.ShowOwner)
+                    {
+                        <td class="d-none d-md-table-cell">
+                            <partial name="_Owner"
+                                     model="@(new OwnerRef(c.UserId, c.OwnerName, c.OwnerUsername))" />
+                        </td>
+                    }
+
+                    <td class="text-end">@c.ProjectCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

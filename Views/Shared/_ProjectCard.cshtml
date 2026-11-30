@@ -1,0 +1,102 @@
+﻿@model portfolio.Models.Project
+@{
+    // A read-only project card: photos, description, links and who added it.
+    // There are no edit or delete buttons here.
+    var images = Model.Images
+        .Where(i => LinkHelper.IsSafe(i.PublicUrl) ||
+                    i.PublicUrl.StartsWith("/uploads/", StringComparison.Ordinal))
+        .ToList();
+
+    var carouselId = $"carousel-{Model.ProjectId}";
+}
+
+<article class="project-card">
+
+    @if (images.Count > 0)
+    {
+        <div id="@carouselId" class="carousel slide project-media" data-bs-ride="false">
+            <div class="carousel-inner">
+                @for (var i = 0; i < images.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <button type="button" class="project-media-btn"
+                                data-lightbox="@images[i].PublicUrl"
+                                data-title="@Model.Title"
+                                aria-label="View photo @(i + 1) of @Model.Title larger">
+                            <img src="@images[i].PublicUrl"
+                                 alt="@(images[i].Caption ?? Model.Title)"
+                                 loading="lazy"
+                                 onerror="this.closest('.project-media-btn').classList.add('is-broken')" />
+                        </button>
+                    </div>
+                }
+            </div>
+            @if (images.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+                <span class="media-count">@images.Count photos</span>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="project-placeholder">✧<small>@Model.CourseCode</small></div>
+    }
+
+    <div class="project-card-body">
+
+        <p class="card-kicker">
+            <a class="kicker-link"
+               asp-controller="Viewer"
+               asp-action="CourseDetails"
+               asp-route-id="@Model.CourseId">@Model.CourseCode · @Model.CourseName</a>
+        </p>
+
+        <h3>
+            <a asp-controller="Viewer"
+               asp-action="ProjectDetails"
+               asp-route-id="@Model.ProjectId">@Model.Title</a>
+        </h3>
+
+        <div class="owner-line">
+            <span>by</span>
+            <partial name="_Owner"
+                     model="@(new OwnerRef(Model.UserId, Model.OwnerName, Model.OwnerUsername))" />
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="project-desc">@Model.Description</p>
+        }
+
+        @if (Model.CompletedDate.HasValue)
+        {
+            <p class="muted-small">Completed: @Model.CompletedDate.Value.ToString("MMM dd, yyyy")</p>
+        }
+
+        @if (LinkHelper.IsSafe(Model.VideoUrl) || Model.Links.Any(l => LinkHelper.IsSafe(l.Url)))
+        {
+            <div class="project-links">
+                @if (LinkHelper.IsSafe(Model.VideoUrl))
+                {
+                    <a class="link-chip link-youtube" href="@Model.VideoUrl" target="_blank" rel="noopener noreferrer">▶ YouTube ↗</a>
+                }
+                @foreach (var l in Model.Links.Where(l => LinkHelper.IsSafe(l.Url)))
+                {
+                    var platform = LinkHelper.Platform(l.Url);
+                    <a class="link-chip @LinkHelper.Css(platform)" href="@l.Url" target="_blank" rel="noopener noreferrer">@platform ↗</a>
+                }
+            </div>
+        }
+
+    </div>
+</article>
+
+ 

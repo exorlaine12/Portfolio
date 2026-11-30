@@ -1,8 +1,22 @@
-﻿@model portfolio.Models.Project
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model portfolio.Models.Project
+@{
+    // A project is filed under one of the user's own courses
+    var hasCourses = (ViewBag.Courses as IEnumerable<SelectListItem>)?.Any() == true;
+}
 
 <form method="post" enctype="multipart/form-data" id="projectForm">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
     <input type="hidden" asp-for="ProjectId" />
+
+    @if (!hasCourses)
+    {
+        <div class="alert alert-warning">
+            You don't have any courses yet.
+            <a asp-controller="Courses" asp-action="Create">Add a course</a>
+            first, then come back to add your project.
+        </div>
+    }
 
     <div class="mb-3">
         <label asp-for="CourseId" class="form-label">Course</label>
@@ -87,3 +101,5 @@
     <button class="btn btn-primary-custom">Save project</button>
     <a class="btn btn-outline-custom" asp-action="Index">Cancel</a>
 </form>
+
+ 

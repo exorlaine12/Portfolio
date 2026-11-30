@@ -1,0 +1,39 @@
+﻿@model List<portfolio.Models.Project>
+
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">WHAT WE'VE BEEN CREATING</p>
+        <h1>Projects</h1>
+        <p>Experiments, coursework, and ideas brought to life by our members.</p>
+    </div>
+</section>
+
+<section class="container section-block">
+    <div class="section-heading">
+        <h2>All projects <span class="count-badge">@Model.Count</span></h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">No projects have been added yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var project in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <partial name="_ProjectCard" model="project" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<partial name="_Lightbox" />
+
+ 

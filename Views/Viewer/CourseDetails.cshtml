@@ -1,0 +1,83 @@
+﻿@model portfolio.Models.CourseDetailsViewModel
+
+@{
+    var course = Model.Course;
+
+    ViewData["Title"] = course.Code + " - " + course.Name;
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">COURSE</p>
+        <h1>@course.Name</h1>
+        <p>@course.Code</p>
+    </div>
+</section>
+
+<section class="container section-block">
+    <a class="back-link" asp-action="Courses">← All courses</a>
+
+    <div class="soft-panel course-facts">
+        <div class="fact">
+            <span>CODE</span>
+            <strong><span class="code-pill">@course.Code</span></strong>
+        </div>
+
+        <div class="fact">
+            <span>SEMESTER</span>
+            <strong>@(string.IsNullOrWhiteSpace(course.Semester) ? "-" : course.Semester)</strong>
+        </div>
+
+        <div class="fact">
+            <span>ACADEMIC YEAR</span>
+            <strong>@(string.IsNullOrWhiteSpace(course.AcademicYear) ? "-" : course.AcademicYear)</strong>
+        </div>
+
+        <div class="fact">
+            <span>ADDED BY</span>
+            <strong>
+                <partial name="_Owner"
+                         model="@(new OwnerRef(course.UserId, course.OwnerName, course.OwnerUsername))" />
+            </strong>
+        </div>
+
+        <div class="fact">
+            <span>PROJECTS</span>
+            <strong>@course.ProjectCount</strong>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(course.Description))
+    {
+        <div class="course-about">
+            <h3>About this course</h3>
+            <p>@course.Description</p>
+        </div>
+    }
+</section>
+
+<section class="container section-block detail-block">
+    <div class="section-heading">
+        <h2>Projects in this course <span class="count-badge">@Model.Projects.Count</span></h2>
+    </div>
+
+    @if (!Model.Projects.Any())
+    {
+        <div class="empty-state">No projects have been added to this course yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var project in Model.Projects)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <partial name="_ProjectCard" model="project" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<partial name="_Lightbox" />
+
+ 

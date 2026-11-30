@@ -38,6 +38,9 @@ builder.Services.AddScoped<CourseRepository>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<AuthRepository>();
 
+// Read-only queries for the public viewer pages
+builder.Services.AddScoped<ViewerRepository>();
+
 // Saves uploaded project photos to wwwroot/uploads
 builder.Services.AddSingleton<ImageStorage>();
 
@@ -104,11 +107,13 @@ app.UseAuthorization();
 
 // =====================================
 // DEFAULT ROUTE
-// LOGIN IS THE FIRST PAGE
+// THE PUBLIC VIEWER PAGE IS THE FIRST PAGE
+// (anyone can look around; the pages that
+// change data still ask for a login)
 // =====================================
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Auth}/{action=Login}/{id?}");
+    pattern: "{controller=Viewer}/{action=Index}/{id?}");
 
 app.Run();

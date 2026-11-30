@@ -29,6 +29,14 @@
                 Enter your account details below.
             </p>
 
+            @if (!string.IsNullOrWhiteSpace(ViewBag.ReturnUrl as string))
+            {
+                <div class="alert alert-info">
+                    Please login or register first. Then you can
+                    change your profile, courses and projects.
+                </div>
+            }
+
             <form asp-action="Login"
                   method="post">
 
@@ -85,7 +93,8 @@
 
             <p class="auth-switch">
                 Don't have an account?
-                <a asp-action="Register">Create Account</a>
+                <a asp-action="Register"
+                   asp-route-returnUrl="@(ViewBag.ReturnUrl as string)">Create Account</a>
             </p>
 
         </div>

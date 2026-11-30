@@ -1,4 +1,13 @@
 ﻿
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    // The public viewer pages are read-only for visitors without an account
+    var onViewerPage = string.Equals(
+        ViewContext.RouteData.Values["controller"]?.ToString(),
+        "Viewer",
+        StringComparison.OrdinalIgnoreCase);
+}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -30,6 +39,10 @@
     <link rel="stylesheet"
           href="~/css/galaxy.css"
           asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/viewer.css"
+          asp-append-version="true" />
 </head>
 
 <body>
@@ -38,71 +51,117 @@
 
     <nav class="navbar navbar-expand-lg container">
 
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a class="navbar-brand"
-               asp-controller="Home"
-               asp-action="Index">
+        <a class="navbar-brand"
+           asp-controller="Viewer"
+           asp-action="Index">
 
-                <span class="brand-mark">✦</span>
-                my<span>portfolio</span>
+            <span class="brand-mark">✦</span>
+            my<span>portfolio</span>
 
-            </a>
+        </a>
 
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNav"
-                    aria-label="Toggle navigation">
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
 
-                <span class="navbar-toggler-icon"></span>
+            <span class="navbar-toggler-icon"></span>
 
-            </button>
+        </button>
 
-            <div class="collapse navbar-collapse"
-                 id="mainNav">
+        <div class="collapse navbar-collapse"
+             id="mainNav">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           asp-controller="Home"
-                           asp-action="Index">
-                            Home
+                @* ---------- Pages everybody can see ---------- *@
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       asp-controller="Viewer"
+                       asp-action="Index">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       asp-controller="Viewer"
+                       asp-action="Index"
+                       asp-fragment="about">
+                        About
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       asp-controller="Viewer"
+                       asp-action="Profiles">
+                        Profiles
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       asp-controller="Viewer"
+                       asp-action="Courses">
+                        Courses
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       asp-controller="Viewer"
+                       asp-action="Projects">
+                        Projects
+                    </a>
+                </li>
+
+                @if (isAuthenticated)
+                {
+                    @* ---------- Logged-in members ---------- *@
+
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle profile-nav"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+                            ♙ My Account
                         </a>
-                    </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           asp-controller="Home"
-                           asp-action="Index"
-                           asp-fragment="about">
-                            About
-                        </a>
-                    </li>
+                        <ul class="dropdown-menu dropdown-menu-end">
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           asp-controller="Projects"
-                           asp-action="Index">
-                            Projects
-                        </a>
-                    </li>
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-controller="Auth"
+                                   asp-action="Profile">
+                                    My Profile
+                                </a>
+                            </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           asp-controller="Courses"
-                           asp-action="Index">
-                            Courses
-                        </a>
-                    </li>
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-controller="Courses"
+                                   asp-action="Index">
+                                    My Courses
+                                </a>
+                            </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link profile-nav"
-                           asp-controller="Auth"
-                           asp-action="Profile">
-                            ♙ My Profile
-                        </a>
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-controller="Projects"
+                                   asp-action="Index">
+                                    My Projects
+                                </a>
+                            </li>
+
+                        </ul>
+
                     </li>
 
                     <li class="nav-item">
@@ -121,25 +180,54 @@
                         </form>
 
                     </li>
+                }
+                else
+                {
+                    @* ---------- Visitors ---------- *@
 
-                </ul>
+                    <li class="nav-item">
+                        <a class="secondary-btn nav-btn"
+                           asp-controller="Auth"
+                           asp-action="Login">
+                            Login
+                        </a>
+                    </li>
 
-            </div>
-        }
-        else
-        {
-            <a class="navbar-brand"
-               asp-controller="Auth"
-               asp-action="Login">
+                    <li class="nav-item">
+                        <a class="main-btn nav-btn"
+                           asp-controller="Auth"
+                           asp-action="Register">
+                            Register
+                        </a>
+                    </li>
+                }
 
-                <span class="brand-mark">✦</span>
-                my<span>portfolio</span>
+            </ul>
 
-            </a>
-        }
+        </div>
 
     </nav>
 </header>
+
+@if (!isAuthenticated && onViewerPage)
+{
+    <div class="viewer-notice" role="note">
+        <div class="container">
+            <span class="viewer-notice-icon" aria-hidden="true">◉</span>
+
+            <span>
+                <strong>View-only.</strong>
+                You can look at every profile, course and project.
+                To change your own profile, courses or projects,
+                or to add new ones, please
+                <a asp-controller="Auth" asp-action="Login">Login</a>
+                or
+                <a asp-controller="Auth" asp-action="Register">Register</a>
+                first.
+            </span>
+        </div>
+    </div>
+}
 
 <main>
     @RenderBody()

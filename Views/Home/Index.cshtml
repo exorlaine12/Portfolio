@@ -1,53 +1,65 @@
-﻿@model List<portfolio.Models.Project>
+﻿@model portfolio.Models.ViewerHomeViewModel
 
 @{
     ViewData["Title"] = "Home";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
 
 <!-- HERO SECTION -->
 <section class="modern-hero">
     <div class="container hero-container">
         <div class="hero-content">
-            <p class="hero-label">WELCOME TO MY PORTFOLIO</p>
+            <p class="hero-label">
+                @(isAuthenticated ? "WELCOME BACK" : "WELCOME TO MY PORTFOLIO")
+            </p>
 
             <h1>
-                Hello <span></span>
-                <br />
-                Portfolio of an IT Student & Creative Thinker.
+                Explore the work of
+                <span>creative thinkers.</span>
             </h1>
 
             <p class="hero-description">
-                Enjoy exploring technology, developing creative ideas,
-                and transforming what I learn into meaningful projects.
-                Welcome to my personal portfolio!
+                Browse the profile of every member, the courses they
+                have added and the projects they have built. Anyone can
+                look around. You only need to login or register to
+                add or change your own content.
             </p>
 
             <div class="hero-buttons">
-                <a asp-controller="Projects"
-                   asp-action="Index"
+                <a asp-controller="Viewer"
+                   asp-action="Projects"
                    class="main-btn">
-                    Explore My Projects ↗
+                    Explore Projects ↗
                 </a>
 
-                <a href="#about" class="secondary-btn">
-                    About Me
+                <a asp-controller="Viewer"
+                   asp-action="Profiles"
+                   class="secondary-btn">
+                    Meet the Members
                 </a>
             </div>
 
             <div class="hero-details">
                 <div>
-                    <strong>@Model.Count</strong>
-                    <span>Projects</span>
+                    <a asp-controller="Viewer" asp-action="Profiles">
+                        <strong>@Model.Stats.Members</strong>
+                        <span>Members</span>
+                    </a>
                 </div>
 
                 <div>
-                    <strong>@ViewBag.CourseCount</strong>
-                    <span>Courses</span>
+                    <a asp-controller="Viewer" asp-action="Courses">
+                        <strong>@Model.Stats.Courses</strong>
+                        <span>Courses</span>
+                    </a>
                 </div>
 
                 <div>
-                    <strong>∞</strong>
-                    <span>Possibilities</span>
+                    <a asp-controller="Viewer" asp-action="Projects">
+                        <strong>@Model.Stats.Projects</strong>
+                        <span>Projects</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -62,8 +74,112 @@
 
             <div class="floating-shape shape-one">✧</div>
             <div class="floating-shape shape-two">✦</div>
-            <div class="floating-tag">MY CREATIVE SPACE</div>
+            <div class="floating-tag">OUR CREATIVE SPACE</div>
         </div>
+    </div>
+</section>
+
+<!-- MEMBERS SECTION -->
+<section class="modern-section" id="members">
+    <div class="container">
+        <div class="section-heading-modern">
+            <div>
+                <p class="section-label">THE COMMUNITY</p>
+                <h2>Meet the Members</h2>
+                <p>Every profile is public. Open one to see that member's courses and projects.</p>
+            </div>
+
+            <a asp-controller="Viewer"
+               asp-action="Profiles"
+               class="view-all-btn">
+                View All Profiles ↗
+            </a>
+        </div>
+
+        @if (!Model.Profiles.Any())
+        {
+            <div class="empty-state">
+                <h3>Be the first!</h3>
+                <p>Nobody has registered yet. Create an account and your profile will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="profile-grid">
+                @foreach (var profile in Model.Profiles)
+                {
+                    <partial name="_ProfileCard" model="profile" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- PROJECTS SECTION -->
+<section class="modern-section projects-section" id="projects">
+    <div class="container">
+        <div class="section-heading-modern">
+            <div>
+                <p class="section-label">LATEST WORK</p>
+                <h2>Latest Projects</h2>
+                <p>The newest projects added by our members.</p>
+            </div>
+
+            <a asp-controller="Viewer"
+               asp-action="Projects"
+               class="view-all-btn">
+                View All Projects ↗
+            </a>
+        </div>
+
+        @if (!Model.Projects.Any())
+        {
+            <div class="empty-state">
+                <h3>Something amazing starts here!</h3>
+                <p>Projects will appear here soon.</p>
+            </div>
+        }
+        else
+        {
+            <div class="modern-project-grid">
+                @foreach (var project in Model.Projects)
+                {
+                    <partial name="_ProjectCard" model="project" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- COURSES SECTION -->
+<section class="modern-section" id="courses">
+    <div class="container">
+        <div class="section-heading-modern">
+            <div>
+                <p class="section-label">OUR ACADEMIC JOURNEY</p>
+                <h2>Latest Courses</h2>
+                <p>The newest courses and the member who added each one.</p>
+            </div>
+
+            <a asp-controller="Viewer"
+               asp-action="Courses"
+               class="view-all-btn">
+                View All Courses ↗
+            </a>
+        </div>
+
+        @if (!Model.Courses.Any())
+        {
+            <div class="empty-state">
+                <h3>No courses yet.</h3>
+                <p>Courses will appear here as members add them.</p>
+            </div>
+        }
+        else
+        {
+            <partial name="_CourseTable"
+                     model="@(new CourseTableModel(Model.Courses))" />
+        }
     </div>
 </section>
 
@@ -72,21 +188,21 @@
     <div class="container">
         <div class="about-grid">
             <div>
-                <p class="section-label">GET TO KNOW ME</p>
-                <h2>A little about <span>my journey.</span></h2>
+                <p class="section-label">GET TO KNOW US</p>
+                <h2>A little about <span>our journey.</span></h2>
             </div>
 
             <div class="about-description">
                 <p>
-                    I am an Information Technology student passionate
+                    We are Information Technology students passionate
                     about learning, creativity, and technology.
-                    My interests include programming, web development,
+                    Our interests include programming, web development,
                     digital creativity, and exploring new ideas.
                 </p>
 
                 <p>
                     Through every project and academic experience,
-                    I continue to develop my skills, improve my
+                    we continue to develop our skills, improve our
                     knowledge, and discover new opportunities.
                 </p>
             </div>
@@ -98,9 +214,9 @@
 <section class="skills-section">
     <div class="container">
         <div class="section-title">
-            <p class="section-label">WHAT I EXPLORE</p>
-            <h2>My Interests & Skills</h2>
-            <p>Areas I enjoy learning and developing.</p>
+            <p class="section-label">WHAT WE EXPLORE</p>
+            <h2>Interests &amp; Skills</h2>
+            <p>Areas we enjoy learning and developing.</p>
         </div>
 
         <div class="skills-grid">
@@ -131,119 +247,71 @@
     </div>
 </section>
 
-<!-- PROJECTS SECTION -->
-<section class="modern-section projects-section" id="projects">
-    <div class="container">
-        <div class="section-heading-modern">
-            <div>
-                <p class="section-label">MY RECENT WORK</p>
-                <h2>Featured Projects</h2>
-                <p>A collection of my academic work and creative experiences.</p>
-            </div>
-
-            <a asp-controller="Projects"
-               asp-action="Index"
-               class="view-all-btn">
-                View All Projects ↗
-            </a>
-        </div>
-
-        @if (Model == null || !Model.Any())
-        {
-            <div class="empty-state">
-                <h3>Something amazing starts here!</h3>
-                <p>My projects will appear here soon.</p>
-            </div>
-        }
-        else
-        {
-            <div class="modern-project-grid">
-
-                @foreach (var project in Model.Take(3))
-                {
-                    var imageUrl = project.Images?
-                        .FirstOrDefault()?.PublicUrl;
-
-                    <article class="modern-project-card">
-
-                        <div class="project-image">
-                            @if (!string.IsNullOrWhiteSpace(imageUrl))
-                            {
-                                <img src="@imageUrl"
-                                     alt="@project.Title"
-                                     loading="lazy" />
-                            }
-                            else
-                            {
-                                <div class="project-image-placeholder">
-                                    <span>✧</span>
-                                    <small>@project.CourseCode</small>
-                                </div>
-                            }
-                        </div>
-
-                        <div class="modern-project-content">
-                            <span class="project-category">
-                                @project.CourseCode
-                            </span>
-
-                            <h3>@project.Title</h3>
-
-                            <p>
-                                @(string.IsNullOrWhiteSpace(project.Description)
-                                    ? "A project from my academic journey."
-                                    : project.Description)
-                            </p>
-
-                            @if (project.CompletedDate.HasValue)
-                            {
-                                <small class="project-date">
-                                    @project.CompletedDate.Value.ToString("MMMM yyyy")
-                                </small>
-                            }
-
-                            @if (!string.IsNullOrWhiteSpace(project.VideoUrl))
-                            {
-                                <a href="@project.VideoUrl"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="project-link">
-                                    View Project Video ↗
-                                </a>
-                            }
-                        </div>
-                    </article>
-                }
-
-            </div>
-        }
-    </div>
-</section>
-
-<!-- COURSES SECTION -->
+<!-- JOIN / MANAGE SECTION -->
 <section class="courses-section">
     <div class="container courses-content">
         <div>
-            <p class="section-label">MY ACADEMIC JOURNEY</p>
-            <h2>Learning today.<br /><span>Creating tomorrow.</span></h2>
-            <p>
-                Every course gives me an opportunity to gain knowledge,
-                improve my abilities, and build a stronger foundation
-                for my future.
-            </p>
+            @if (isAuthenticated)
+            {
+                <p class="section-label">YOUR SPACE</p>
+                <h2>Keep building.<br /><span>Keep sharing.</span></h2>
+                <p>
+                    Update your profile, add a course or share a new
+                    project. Everything you add appears on these pages
+                    for everyone to see.
+                </p>
+            }
+            else
+            {
+                <p class="section-label">WANT TO JOIN?</p>
+                <h2>Share your own<br /><span>work with everyone.</span></h2>
+                <p>
+                    Create an account to add your profile, your courses
+                    and your projects. Already a member? Login to change
+                    what you have added.
+                </p>
+            }
         </div>
 
         <div class="course-action">
-            <div class="course-count">
-                <strong>@ViewBag.CourseCount</strong>
-                <span>Courses in my portfolio</span>
-            </div>
+            @if (isAuthenticated)
+            {
+                <a asp-controller="Auth"
+                   asp-action="Profile"
+                   class="main-btn">
+                    My Profile ↗
+                </a>
 
-            <a asp-controller="Courses"
-               asp-action="Index"
-               class="main-btn">
-                Explore My Courses ↗
-            </a>
+                <a asp-controller="Courses"
+                   asp-action="Index"
+                   class="secondary-btn">
+                    My Courses
+                </a>
+
+                <a asp-controller="Projects"
+                   asp-action="Index"
+                   class="secondary-btn">
+                    My Projects
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Auth"
+                   asp-action="Register"
+                   class="main-btn">
+                    Register ↗
+                </a>
+
+                <a asp-controller="Auth"
+                   asp-action="Login"
+                   class="secondary-btn">
+                    Login
+                </a>
+            }
         </div>
     </div>
 </section>
+
+<partial name="_Lightbox" />
+
+ 

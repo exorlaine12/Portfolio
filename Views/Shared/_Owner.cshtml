@@ -1,0 +1,28 @@
+﻿@model portfolio.Models.OwnerRef
+@{
+    // Shows "who added it" as a link to that user's public profile.
+    var isMe = Model.UserId.HasValue &&
+               User.Identity?.IsAuthenticated == true &&
+               User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                   == Model.UserId.Value.ToString();
+}
+
+@if (Model.UserId.HasValue && !string.IsNullOrWhiteSpace(Model.Name))
+{
+    <a class="owner-link"
+       asp-controller="Viewer"
+       asp-action="ProfileDetails"
+       asp-route-id="@Model.UserId">
+        <span class="owner-initial" aria-hidden="true">@TextHelper.Initial(Model.Name)</span>
+        <span class="owner-text">@Model.Name <small>@@@Model.Username</small></span>
+    </a>
+
+    @if (isMe)
+    {
+        <span class="you-pill">You</span>
+    }
+}
+else
+{
+    <span class="owner-none">Not assigned</span>
+}

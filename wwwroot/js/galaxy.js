@@ -175,8 +175,8 @@
 
             const x =
                 ((i * 137.5 +
-                tick * (0.10 + (i % 4) * 0.025))
-                % bandWidth) - bandWidth / 2;
+                    tick * (0.10 + (i % 4) * 0.025))
+                    % bandWidth) - bandWidth / 2;
 
             const y =
                 Math.sin(i * 12.989 + tick * 0.003) *

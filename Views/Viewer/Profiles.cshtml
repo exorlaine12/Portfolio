@@ -1,0 +1,35 @@
+﻿@model List<portfolio.Models.PublicProfile>
+
+@{
+    ViewData["Title"] = "Profiles";
+}
+
+<section class="page-banner">
+    <div class="container">
+        <p class="eyebrow">THE COMMUNITY</p>
+        <h1>Profiles</h1>
+        <p>Everyone who has joined. Open a profile to see that member's courses and projects.</p>
+    </div>
+</section>
+
+<section class="container section-block">
+    <div class="section-heading">
+        <h2>All members <span class="count-badge">@Model.Count</span></h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">Nobody has registered yet.</div>
+    }
+    else
+    {
+        <div class="profile-grid">
+            @foreach (var profile in Model)
+            {
+                <partial name="_ProfileCard" model="profile" />
+            }
+        </div>
+    }
+</section>
+
+ 

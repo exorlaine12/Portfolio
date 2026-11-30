@@ -1,26 +1,29 @@
 ﻿@using portfolio.Models
 @model List<portfolio.Models.Project>
 @{
-    ViewData["Title"] = "Projects";
+    ViewData["Title"] = "My Projects";
 }
 
 <section class="page-banner">
     <div class="container">
         <p class="eyebrow">WHAT I'VE BEEN CREATING</p>
-        <h1>Projects</h1>
-        <p>Experiments, coursework, and ideas brought to life.</p>
+        <h1>My Projects</h1>
+        <p>The projects you added. Everyone can see them on the public Projects page.</p>
     </div>
 </section>
 
 <section class="container section-block">
     <div class="section-heading">
-        <h2>All projects</h2>
-        <a class="btn btn-primary-custom" asp-action="Create">+ Add project</a>
+        <h2>My projects</h2>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-custom" asp-controller="Viewer" asp-action="Projects">View public page</a>
+            <a class="btn btn-primary-custom" asp-action="Create">+ Add project</a>
+        </div>
     </div>
 
     @if (!Model.Any())
     {
-        <div class="empty-state">No projects yet. Add your first project.</div>
+        <div class="empty-state">You haven't added any projects yet. Add your first project.</div>
     }
     else
     {
@@ -122,10 +125,10 @@
 
 @section Scripts {
     <script>
-        (function() {
+        (function () {
             var modalEl = document.getElementById('lightbox');
             var img = document.getElementById('lightboxImg');
-            document.addEventListener('click', function(e) {
+            document.addEventListener('click', function (e) {
                 var btn = e.target.closest('[data-lightbox]');
                 if (!btn || btn.classList.contains('is-broken')) return;
                 img.src = btn.getAttribute('data-lightbox');

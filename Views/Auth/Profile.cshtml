@@ -37,9 +37,7 @@
                     else
                     {
                         <div class="profile-placeholder">
-                            @(Model.FullName.Length > 0
-                                ? Model.FullName.Substring(0, 1).ToUpper()
-                                : "?")
+                            @TextHelper.Initial(Model.FullName)
                         </div>
                     }
 
@@ -95,7 +93,14 @@
                         Edit Profile
                     </a>
 
-                    <a asp-controller="Home"
+                    <a asp-controller="Viewer"
+                       asp-action="ProfileDetails"
+                       asp-route-id="@Model.UserId"
+                       class="profile-back">
+                        View Public Profile
+                    </a>
+
+                    <a asp-controller="Viewer"
                        asp-action="Index"
                        class="profile-back">
                         Back to Home

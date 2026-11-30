@@ -1,0 +1,55 @@
+﻿@model portfolio.Models.PublicProfile
+@{
+    // A short piece of the bio for the card
+    var bio = Model.Bio?.Trim();
+    if (!string.IsNullOrEmpty(bio) && bio.Length > 110)
+    {
+        bio = bio.Substring(0, 110).TrimEnd() + "…";
+    }
+
+    var initial = TextHelper.Initial(Model.FullName);
+
+    var isMe = User.Identity?.IsAuthenticated == true &&
+               User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                   == Model.UserId.ToString();
+}
+
+<a class="profile-tile"
+   asp-controller="Viewer"
+   asp-action="ProfileDetails"
+   asp-route-id="@Model.UserId">
+
+    <span class="tile-avatar">
+        <span class="tile-initial">@initial</span>
+
+        @if (LinkHelper.IsSafe(Model.ProfileImageUrl))
+        {
+            <img src="@Model.ProfileImageUrl"
+                 alt="@Model.FullName"
+                 loading="lazy"
+                 onerror="this.remove()" />
+        }
+    </span>
+
+    <span class="tile-name">
+        @Model.FullName
+
+        @if (isMe)
+        {
+            <span class="you-pill">You</span>
+        }
+    </span>
+
+    <span class="tile-handle">@@@Model.Username</span>
+
+    <span class="tile-bio">
+        @(string.IsNullOrEmpty(bio) ? "No bio yet." : bio)
+    </span>
+
+    <span class="tile-stats">
+        <span><strong>@Model.CourseCount</strong> @(Model.CourseCount == 1 ? "course" : "courses")</span>
+        <span><strong>@Model.ProjectCount</strong> @(Model.ProjectCount == 1 ? "project" : "projects")</span>
+    </span>
+
+    <span class="tile-more">View profile →</span>
+</a>

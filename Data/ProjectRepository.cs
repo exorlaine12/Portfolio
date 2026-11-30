@@ -211,15 +211,43 @@ public class ProjectRepository
                     owner.Links.Add(link);
             }
         }
+
+        // PROJECT DOCUMENTS (PDF, DOC, DOCX)
+        await using (var cmd = new NpgsqlCommand(@"
+            SELECT document_id, project_id, file_name, public_url, file_type, file_size
+            FROM portfolio.project_document
+            WHERE project_id = ANY(@ids)
+            ORDER BY document_id", conn))
+        {
+            cmd.Parameters.AddWithValue("ids", ids);
+            await using var r = await cmd.ExecuteReaderAsync();
+            while (await r.ReadAsync())
+            {
+                var document = new ProjectDocument
+                {
+                    DocumentId = r.GetInt64(0),
+                    ProjectId = r.GetInt64(1),
+                    FileName = r.GetString(2),
+                    PublicUrl = r.GetString(3),
+                    FileType = r.GetString(4),
+                    FileSize = r.GetInt64(5)
+                };
+                if (byId.TryGetValue(document.ProjectId, out var owner))
+                    owner.Documents.Add(document);
+            }
+        }
     }
 
     // ADD NEW PROJECT (it belongs to ownerId, the signed-in user)
-    public Task AddAsync(
+    public async Task<long> AddAsync(
         Project p,
         long ownerId,
         List<string> newImageUrls,
         List<string> linkUrls)
-        => SaveAsync(p, ownerId, newImageUrls, new List<long>(), linkUrls, false);
+    {
+        await SaveAsync(p, ownerId, newImageUrls, new List<long>(), linkUrls, false);
+        return p.ProjectId;
+    }
 
     // UPDATE EXISTING PROJECT (only its owner can do it)
     // Returns the URLs of images that were removed (so their files can be deleted)
@@ -376,6 +404,7 @@ public class ProjectRepository
                 {
                     id = Convert.ToInt64(
                         await cmd.ExecuteScalarAsync());
+                    p.ProjectId = id;
                 }
             }
 
@@ -457,6 +486,62 @@ public class ProjectRepository
         }
 
         return removedUrls;
+    }
+
+    // Add and remove document records only when the signed-in user owns the project.
+    public async Task<List<string>> SaveDocumentsAsync(
+        long projectId, long ownerId,
+        List<ProjectDocument> newDocuments,
+        List<long>? removeDocumentIds = null)
+    {
+        var removedUrls = new List<string>();
+        await using var conn = await _dataSource.OpenConnectionAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        try
+        {
+            await using (var own = new NpgsqlCommand(@"
+                SELECT 1 FROM portfolio.project
+                WHERE project_id = @pid AND user_id = @uid", conn, tx))
+            {
+                own.Parameters.AddWithValue("pid", projectId);
+                own.Parameters.AddWithValue("uid", ownerId);
+                if (await own.ExecuteScalarAsync() is null)
+                    throw new InvalidOperationException("Project not found or you do not own it.");
+            }
+
+            if (removeDocumentIds is { Count: > 0 })
+            {
+                await using var delete = new NpgsqlCommand(@"
+                    DELETE FROM portfolio.project_document
+                    WHERE project_id = @pid AND document_id = ANY(@ids)
+                    RETURNING public_url", conn, tx);
+                delete.Parameters.AddWithValue("pid", projectId);
+                delete.Parameters.AddWithValue("ids", removeDocumentIds.ToArray());
+                await using var reader = await delete.ExecuteReaderAsync();
+                while (await reader.ReadAsync()) removedUrls.Add(reader.GetString(0));
+            }
+
+            foreach (var doc in newDocuments)
+            {
+                await using var insert = new NpgsqlCommand(@"
+                    INSERT INTO portfolio.project_document
+                    (project_id, file_name, public_url, file_type, file_size)
+                    VALUES (@pid, @name, @url, @type, @size)", conn, tx);
+                insert.Parameters.AddWithValue("pid", projectId);
+                insert.Parameters.AddWithValue("name", doc.FileName);
+                insert.Parameters.AddWithValue("url", doc.PublicUrl);
+                insert.Parameters.AddWithValue("type", doc.FileType);
+                insert.Parameters.AddWithValue("size", doc.FileSize);
+                await insert.ExecuteNonQueryAsync();
+            }
+            await tx.CommitAsync();
+            return removedUrls;
+        }
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
+        }
     }
 
     // DELETE PROJECT (only its owner can do it)

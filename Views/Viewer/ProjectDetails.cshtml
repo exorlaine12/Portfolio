@@ -13,7 +13,10 @@
 </section>
 
 <section class="container section-block">
-    <a class="back-link" asp-action="Projects">← All projects</a>
+
+    <a class="back-link" asp-action="Projects">
+        ← All projects
+    </a>
 
     <div class="row g-4 justify-content-center">
 
@@ -37,7 +40,9 @@
                     <strong>
                         <a class="course-link"
                            asp-action="CourseDetails"
-                           asp-route-id="@Model.CourseId">@Model.CourseCode · @Model.CourseName</a>
+                           asp-route-id="@Model.CourseId">
+                            @Model.CourseCode · @Model.CourseName
+                        </a>
                     </strong>
                 </div>
 
@@ -54,8 +59,111 @@
         </div>
 
     </div>
+
+    <!-- PROJECT DOCUMENTS -->
+    @if (Model.Documents != null && Model.Documents.Any())
+    {
+        <section class="project-documents mt-5">
+
+            <div class="section-heading">
+                <p class="eyebrow">PROJECT RESOURCES</p>
+                <h2>Documents & Files</h2>
+                <p>Read and view the documents attached to this project.</p>
+            </div>
+
+            @foreach (var doc in Model.Documents)
+            {
+                <div class="document-viewer-card mb-4">
+
+                    <!-- DOCUMENT HEADER -->
+                    <div class="document-header">
+
+                        <div class="document-title">
+                            @if (doc.FileType == "PDF")
+                            {
+                                <span class="document-icon">📕</span>
+                            }
+                            else
+                            {
+                                <span class="document-icon">📘</span>
+                            }
+
+                            <div>
+                                <h5>@doc.FileName</h5>
+                                <small>
+                                    @doc.FileType ·
+                                    @((doc.FileSize / 1024d / 1024d).ToString("0.##")) MB
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="document-buttons">
+
+                            @if (doc.FileType == "PDF")
+                            {
+                                <a href="@Url.Content(doc.PublicUrl)"
+                                   target="_blank"
+                                   rel="noopener"
+                                   class="btn btn-primary-custom btn-sm">
+                                    Open Full Screen
+                                </a>
+                            }
+
+                            <a href="@Url.Content(doc.PublicUrl)"
+                               download="@doc.FileName"
+                               class="btn btn-outline-custom btn-sm">
+                                Download
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- EMBEDDED PDF VIEWER -->
+                    @if (doc.FileType == "PDF")
+                    {
+                        <div class="pdf-viewer-container">
+
+                            <iframe src="@(Url.Content(doc.PublicUrl) + "#toolbar=1&navpanes=0&view=FitH")"
+                                    class="pdf-viewer"
+                                    title="@doc.FileName"
+                                    loading="lazy">
+                            </iframe>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="document-download-message">
+                            <span>📄</span>
+                            <p>
+                                This document is available for download.
+                                Download it to view its contents.
+                            </p>
+                            <a href="@Url.Content(doc.PublicUrl)"
+                               download="@doc.FileName"
+                               class="btn btn-primary-custom btn-sm">
+                                Download Document
+                            </a>
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </section>
+    }
+    else
+    {
+        <section class="project-documents mt-5">
+            <div class="section-heading">
+                <p class="eyebrow">PROJECT RESOURCES</p>
+                <h2>Documents & Files</h2>
+                <p>No documents have been uploaded for this project yet.</p>
+            </div>
+        </section>
+    }
+
 </section>
 
 <partial name="_Lightbox" />
-
- 

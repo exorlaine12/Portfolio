@@ -31,6 +31,7 @@ public class Project
     public string CourseName { get; set; } = string.Empty;
     public List<Image> Images { get; set; } = new();
     public List<ProjectLink> Links { get; set; } = new();
+    public List<ProjectDocument> Documents { get; set; } = new();
 
     // The user who added the project. Display only and never read from a
     // posted form ([BindNever]), so nobody can claim a project for another user.
@@ -47,4 +48,7 @@ public class Project
 
     // Ids of existing images the user ticked "Remove" on (Edit page)
     public List<long>? RemoveImageIds { get; set; }
+
+    // Existing documents selected for removal on the Edit page
+    public List<long>? RemoveDocumentIds { get; set; }
 }

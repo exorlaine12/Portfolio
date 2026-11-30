@@ -90,6 +90,41 @@
         <div class="form-text">Optional. The link must point straight to the image file (a Google Drive or Instagram page link will not display as a picture &mdash; upload the photo above instead).</div>
     </div>
 
+    @* ---------- PDF / WORD DOCUMENTS ---------- *@
+    <div class="mb-4">
+        <label class="form-label">Project Documents (PDF / DOC / DOCX)</label>
+
+        @if (Model.Documents.Any())
+        {
+            <div class="document-grid mb-3">
+                @foreach (var doc in Model.Documents)
+                {
+                    <label class="document-card">
+                        <span class="document-icon">@(doc.FileType == "PDF" ? "📕" : "📘")</span>
+                        <span class="document-info">
+                            <strong>@doc.FileName</strong>
+                            <small>@doc.FileType · @((doc.FileSize / 1024d / 1024d).ToString("0.##")) MB</small>
+                        </span>
+                        <span class="text-danger small">
+                            <input type="checkbox" name="RemoveDocumentIds" value="@doc.DocumentId" /> Remove
+                        </span>
+                    </label>
+                }
+            </div>
+        }
+
+        <label for="documentFiles" class="document-dropzone">
+            <span class="document-upload-icon">＋</span>
+            <strong>Click to upload PDF or Word documents</strong>
+            <span>PDF, DOC, DOCX · up to 20 MB each · max 10 files</span>
+            <span id="documentFileNames" class="small text-primary"></span>
+        </label>
+        <input type="file" id="documentFiles" name="documentFiles" class="form-control mt-2"
+               accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+               multiple />
+        <div class="form-text">Uploaded files will appear on this project's public details page. Visitors can view PDFs and download Word documents.</div>
+    </div>
+
     @* ---------- LINKS ---------- *@
     <div class="mb-4">
         <label asp-for="LinksText" class="form-label"></label>
@@ -103,3 +138,14 @@
 </form>
 
  
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("documentFiles");
+        const output = document.getElementById("documentFileNames");
+        if (input && output) {
+            input.addEventListener("change", function () {
+                output.textContent = Array.from(input.files).map(f => f.name).join(" · ");
+            });
+        }
+    });
+</script>

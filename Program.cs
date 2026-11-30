@@ -43,6 +43,7 @@ builder.Services.AddScoped<ViewerRepository>();
 
 // Saves uploaded project photos to wwwroot/uploads
 builder.Services.AddSingleton<ImageStorage>();
+builder.Services.AddSingleton<DocumentStorage>();
 
 // =====================================
 // PASSWORD HASHER

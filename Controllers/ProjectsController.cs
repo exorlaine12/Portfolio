@@ -13,12 +13,13 @@ namespace Portfolio.Controllers;
 [Authorize]
 public class ProjectsController : Controller
 {
-    // 10 photos x 10 MB + form fields
-    private const long MaxRequestBytes = 110L * 1024 * 1024;
+    // Up to 10 photos (10 MB each) and 10 documents (20 MB each)
+    private const long MaxRequestBytes = 320L * 1024 * 1024;
 
     private readonly ProjectRepository _projects;
     private readonly CourseRepository _courses;
     private readonly ImageStorage _images;
+    private readonly DocumentStorage _documents;
     private readonly ILogger<ProjectsController> _log;
     private readonly IWebHostEnvironment _env;
 
@@ -26,6 +27,7 @@ public class ProjectsController : Controller
         ProjectRepository projects,
         CourseRepository courses,
         ImageStorage images,
+        DocumentStorage documents,
         ILogger<ProjectsController> log,
         IWebHostEnvironment env)
     {
@@ -34,6 +36,7 @@ public class ProjectsController : Controller
         _projects = projects;
         _courses = courses;
         _images = images;
+        _documents = documents;
     }
 
     // The id of the signed-in user
@@ -51,27 +54,31 @@ public class ProjectsController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<IActionResult> Create(Project project, List<IFormFile>? imageFiles)
+    public async Task<IActionResult> Create(Project project, List<IFormFile>? imageFiles, List<IFormFile>? documentFiles)
     {
         if (!ModelState.IsValid) { await LoadCourses(project.CourseId); return View(project); }
 
         var uploaded = new List<string>();
+        var uploadedDocuments = new List<ProjectDocument>();
         try
         {
             project.VideoUrl = NormalizeVideoUrl(project.VideoUrl);
             var links = ParseLinks(project.LinksText);
 
             uploaded = await _images.SaveAsync(imageFiles);
+            uploadedDocuments = await _documents.SaveAsync(documentFiles);
 
             var imageUrls = SplitLines(project.ImageUrls);
             imageUrls.InsertRange(0, uploaded);
 
-            await _projects.AddAsync(project, UserId, imageUrls, links);
+            var newProjectId = await _projects.AddAsync(project, UserId, imageUrls, links);
+            await _projects.SaveDocumentsAsync(newProjectId, UserId, uploadedDocuments);
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             _images.Delete(uploaded);
+            _documents.Delete(uploadedDocuments.Select(d => d.PublicUrl));
             ModelState.AddModelError("", FriendlyMessage(ex));
             await LoadCourses(project.CourseId);
             return View(project);
@@ -93,7 +100,7 @@ public class ProjectsController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<IActionResult> Edit(long id, Project project, List<IFormFile>? imageFiles)
+    public async Task<IActionResult> Edit(long id, Project project, List<IFormFile>? imageFiles, List<IFormFile>? documentFiles)
     {
         if (id != project.ProjectId) return BadRequest();
 
@@ -104,12 +111,14 @@ public class ProjectsController : Controller
         if (!ModelState.IsValid) { await ReloadForEdit(project); return View(project); }
 
         var uploaded = new List<string>();
+        var uploadedDocuments = new List<ProjectDocument>();
         try
         {
             project.VideoUrl = NormalizeVideoUrl(project.VideoUrl);
             var links = ParseLinks(project.LinksText);
 
             uploaded = await _images.SaveAsync(imageFiles);
+            uploadedDocuments = await _documents.SaveAsync(documentFiles);
 
             var imageUrls = SplitLines(project.ImageUrls);
             imageUrls.InsertRange(0, uploaded);
@@ -119,11 +128,15 @@ public class ProjectsController : Controller
 
             // Database is updated, now it is safe to delete the old files
             _images.Delete(removed);
+            var removedDocuments = await _projects.SaveDocumentsAsync(
+                id, UserId, uploadedDocuments, project.RemoveDocumentIds);
+            _documents.Delete(removedDocuments);
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
             _images.Delete(uploaded);
+            _documents.Delete(uploadedDocuments.Select(d => d.PublicUrl));
             ModelState.AddModelError("", FriendlyMessage(ex));
             await ReloadForEdit(project);
             return View(project);
@@ -138,7 +151,10 @@ public class ProjectsController : Controller
 
         // false = it was removed (or taken over) in the meantime
         if (await _projects.DeleteAsync(id, UserId))
+        {
             _images.Delete(project.Images.Select(i => i.PublicUrl));
+            _documents.Delete(project.Documents.Select(d => d.PublicUrl));
+        }
 
         return RedirectToAction(nameof(Index));
     }
@@ -152,7 +168,9 @@ public class ProjectsController : Controller
     // Re-show the Edit form after an error: the existing photos are not posted back.
     private async Task ReloadForEdit(Project project)
     {
-        project.Images = (await _projects.GetByIdAsync(project.ProjectId))?.Images ?? new();
+        var current = await _projects.GetByIdAsync(project.ProjectId);
+        project.Images = current?.Images ?? new();
+        project.Documents = current?.Documents ?? new();
         await LoadCourses(project.CourseId);
     }
 

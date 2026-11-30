@@ -1,0 +1,41 @@
+PROJECT DOCUMENT UPLOAD FEATURE
+=================================
+
+This update adds PDF, DOC and DOCX attachments to each project.
+
+1. BACK UP YOUR PROJECT AND DATABASE FIRST.
+
+2. SUPABASE DATABASE MIGRATION
+   Open Supabase Dashboard -> SQL Editor.
+   Open sql/migration_add_project_documents.sql from this project.
+   Run the SQL once. Do NOT rerun the full schema.sql.
+
+3. REPLACE THE UPDATED FILES
+   The ZIP contains the updated project. Keep your existing appsettings/User Secrets
+   and Supabase connection string. Do not overwrite your live connection settings
+   with development settings.
+
+4. RUN THE PROJECT
+   Sign in as the project owner, open My Projects, then Add Project or Edit.
+   Use the PDF / Word upload box. Save the project.
+
+5. PUBLIC VIEW
+   Open the public Viewer -> Projects -> select the project.
+   The Documents & Files section is visible to visitors and signed-in users.
+   PDF has View PDF and Download. DOC/DOCX has Download.
+
+LIMITS
+- PDF, DOC, DOCX only.
+- 20 MB per file, up to 10 files per save.
+- Files are saved under wwwroot/uploads/documents.
+- The database stores the file name, URL, type, and size.
+- Project deletion cascades the document records; the existing delete action also
+  removes the associated uploaded files.
+
+IMPORTANT HOSTING NOTE
+This follows the existing image-upload design and stores files on the web server.
+If your hosting provider uses an ephemeral filesystem or multiple instances,
+local uploads may disappear after redeploy/restart or fail across instances.
+For production reliability, use Supabase Storage and private/public bucket policies
+instead of local wwwroot storage. The uploaded files are public because visitors
+must be able to view/download them.
